@@ -1,12 +1,14 @@
+import { Hero } from "@/components/hero/Hero";
+
 export default function Home() {
   return (
-    <main className="flex flex-1 items-center justify-center">
-      <h1
-        className="font-[family-name:var(--font-display)] tracking-[-0.02em]"
-        style={{ fontSize: "clamp(48px, 8vw, 120px)" }}
-      >
-        Margin
-      </h1>
+    <main>
+      <Hero />
+      <section className="flex h-[150vh] items-center justify-center">
+        <p className="font-[family-name:var(--font-sans)] text-sm opacity-50">
+          Next: lifestyle photo
+        </p>
+      </section>
     </main>
   );
 }
