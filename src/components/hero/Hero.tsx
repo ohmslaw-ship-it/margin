@@ -8,20 +8,26 @@ import { useGSAP } from "@gsap/react";
 import { MarginDevice } from "@/components/device/MarginDevice";
 import {
   HeroScreen,
+  REFRESH_CONTENT_PRINT_START,
   type HeroScreenHandle,
 } from "@/components/hero/HeroScreen";
 
 gsap.registerPlugin(ScrollTrigger);
+
+const CLIP_HIDDEN = "inset(0 0 100% 0)";
+const CLIP_VISIBLE = "inset(0 0 0% 0)";
+
+function clearHeroIntro(section: HTMLElement | null) {
+  section?.classList.remove("hero-intro");
+}
 
 export function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
   const screenHandleRef = useRef<HeroScreenHandle>(null);
   const textColRef = useRef<HTMLDivElement>(null);
   const phoneRef = useRef<HTMLDivElement>(null);
-  const line1TextRef = useRef<HTMLSpanElement>(null);
-  const line2TextRef = useRef<HTMLSpanElement>(null);
-  const line1FlashRef = useRef<HTMLSpanElement>(null);
-  const line2FlashRef = useRef<HTMLSpanElement>(null);
+  const line1Ref = useRef<HTMLSpanElement>(null);
+  const line2Ref = useRef<HTMLSpanElement>(null);
   const sublineRef = useRef<HTMLParagraphElement>(null);
   const ctaRowRef = useRef<HTMLDivElement>(null);
 
@@ -33,19 +39,14 @@ export function Hero() {
       const mm = gsap.matchMedia();
 
       mm.add("(prefers-reduced-motion: reduce)", () => {
+        clearHeroIntro(section);
         screenHandleRef.current?.applyReducedMotion();
-        gsap.set(
-          [
-            line1TextRef.current,
-            line2TextRef.current,
-            sublineRef.current,
-            ctaRowRef.current,
-          ],
-          { opacity: 1, y: 0, clearProps: "transform" },
-        );
-        gsap.set([line1FlashRef.current, line2FlashRef.current], {
-          opacity: 0,
+        gsap.set([line1Ref.current, line2Ref.current], {
+          clipPath: CLIP_VISIBLE,
+          clearProps: "clipPath",
         });
+        gsap.set(sublineRef.current, { opacity: 0.7, y: 0, clearProps: "transform" });
+        gsap.set(ctaRowRef.current, { opacity: 1, y: 0, clearProps: "transform" });
         gsap.set(phoneRef.current, { y: 0, clearProps: "transform" });
         gsap.set(textColRef.current, { y: 0, opacity: 1, clearProps: "all" });
       });
@@ -53,77 +54,77 @@ export function Hero() {
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         screenHandleRef.current?.prepareBlank();
 
-        gsap.set(
-          [
-            line1TextRef.current,
-            line2TextRef.current,
-            sublineRef.current,
-            ctaRowRef.current,
-          ],
-          { opacity: 0 },
-        );
-        gsap.set([line1FlashRef.current, line2FlashRef.current], { opacity: 0 });
-        gsap.set(sublineRef.current, { y: 8 });
-        gsap.set(ctaRowRef.current, { y: 8 });
+        gsap.set([line1Ref.current, line2Ref.current], {
+          clipPath: CLIP_HIDDEN,
+        });
+        gsap.set(sublineRef.current, { opacity: 0, y: 8 });
+        gsap.set(ctaRowRef.current, { opacity: 0, y: 8 });
 
         let loadStarted = false;
 
         const runLoadSequence = () => {
           if (loadStarted) return;
           loadStarted = true;
+          clearHeroIntro(section);
 
           const refresh = screenHandleRef.current?.playRefresh("A");
           if (!refresh) return;
 
-          const master = gsap.timeline({ delay: 0.5 });
+          const master = gsap.timeline();
           master.add(refresh, 0);
 
-          const lineFlash = (
-            text: HTMLElement | null,
-            flash: HTMLElement | null,
-          ) => {
-            const lineTl = gsap.timeline();
-            if (!text || !flash) return lineTl;
-            lineTl
-              .set(flash, { opacity: 1, willChange: "opacity" })
-              .to(flash, { opacity: 1, duration: 0.08 })
-              .set(flash, { opacity: 0 })
-              .set(text, { opacity: 1 })
-              .set(flash, { willChange: "" });
-            return lineTl;
-          };
+          const headlineStart = REFRESH_CONTENT_PRINT_START;
 
-          master.add(lineFlash(line1TextRef.current, line1FlashRef.current), 0.62);
-          master.add(
-            lineFlash(line2TextRef.current, line2FlashRef.current),
-            0.74,
+          master.fromTo(
+            line1Ref.current,
+            { clipPath: CLIP_HIDDEN },
+            {
+              clipPath: CLIP_VISIBLE,
+              duration: 0.7,
+              ease: "steps(14)",
+            },
+            headlineStart,
           );
+
+          master.fromTo(
+            line2Ref.current,
+            { clipPath: CLIP_HIDDEN },
+            {
+              clipPath: CLIP_VISIBLE,
+              duration: 0.7,
+              ease: "steps(14)",
+            },
+            headlineStart + 0.2,
+          );
+
+          const afterHeadline = headlineStart + 0.2 + 0.7;
+
           master.to(
-            [sublineRef.current, ctaRowRef.current],
+            sublineRef.current,
+            {
+              opacity: 0.7,
+              y: 0,
+              duration: 0.6,
+              ease: "power2.out",
+            },
+            afterHeadline,
+          );
+
+          master.to(
+            ctaRowRef.current,
             {
               opacity: 1,
               y: 0,
-              duration: 0.45,
+              duration: 0.6,
               ease: "power2.out",
-              stagger: 0.08,
-              onStart: () => {
-                if (sublineRef.current) {
-                  sublineRef.current.style.willChange = "opacity, transform";
-                }
-                if (ctaRowRef.current) {
-                  ctaRowRef.current.style.willChange = "opacity, transform";
-                }
-              },
-              onComplete: () => {
-                if (sublineRef.current) sublineRef.current.style.willChange = "";
-                if (ctaRowRef.current) ctaRowRef.current.style.willChange = "";
-              },
             },
-            0.9,
+            afterHeadline + 0.1,
           );
         };
 
-        void document.fonts.ready.then(() => runLoadSequence());
+        void document.fonts.ready.then(() => {
+          gsap.delayedCall(0.35, runLoadSequence);
+        });
 
         const scrollMm = gsap.matchMedia();
         let scrollTween: gsap.core.Tween | undefined;
@@ -147,10 +148,10 @@ export function Hero() {
         });
 
         scrollMm.add("(max-width: 1023px)", () => {
-          gsap.set(phoneRef.current, { y: "10%" });
+          gsap.set(phoneRef.current, { y: "3%" });
           scrollTween = gsap.fromTo(
             phoneRef.current,
-            { y: "10%" },
+            { y: "3%" },
             {
               y: "2%",
               ease: "none",
@@ -184,10 +185,10 @@ export function Hero() {
           trigger: section,
           start: "top -25%",
           onEnter: () => {
-            screenHandleRef.current?.playRefresh("B");
+            screenHandleRef.current?.requestSwap("B");
           },
           onLeaveBack: () => {
-            screenHandleRef.current?.playRefresh("A");
+            screenHandleRef.current?.requestSwap("A");
           },
         });
 
@@ -207,8 +208,18 @@ export function Hero() {
   return (
     <section
       ref={sectionRef}
-      className="relative min-h-svh overflow-hidden bg-[#f4f3ef]"
+      className="hero-intro relative min-h-svh overflow-hidden bg-[#f4f3ef]"
     >
+      <noscript>
+        <style>{`
+          .hero-line { clip-path: inset(0 0 0% 0) !important; }
+          .hero-sub { opacity: 0.7 !important; }
+          .hero-cta { opacity: 1 !important; }
+          .hero-screen-state--a { clip-path: inset(0 0 0% 0) !important; }
+          .hero-screen-state--b { clip-path: inset(0 0 100% 0) !important; }
+        `}</style>
+      </noscript>
+
       <header
         className="absolute top-7 z-20 flex w-full items-center justify-between"
         style={{ paddingInline: "clamp(20px, 5vw, 80px)" }}
@@ -228,7 +239,7 @@ export function Hero() {
       </header>
 
       <div
-        className="mx-auto grid min-h-svh grid-cols-1 items-center gap-6 pt-[120px] lg:grid-cols-12 lg:gap-6 lg:pt-0"
+        className="mx-auto grid min-h-svh grid-cols-1 items-start gap-[72px] pt-[120px] lg:grid-cols-12 lg:items-center lg:gap-6 lg:pt-0"
         style={{
           maxWidth: "1440px",
           paddingInline: "clamp(20px, 5vw, 80px)",
@@ -242,31 +253,17 @@ export function Hero() {
               letterSpacing: "-0.02em",
             }}
           >
-            <span className="relative block">
-              <span ref={line1TextRef} className="block">
-                Your life,
-              </span>
-              <span
-                ref={line1FlashRef}
-                className="pointer-events-none absolute inset-0 bg-[#111]"
-                aria-hidden
-              />
+            <span ref={line1Ref} className="hero-line block">
+              Your life,
             </span>
-            <span className="relative block">
-              <span ref={line2TextRef} className="block">
-                in the <em className="italic">margins.</em>
-              </span>
-              <span
-                ref={line2FlashRef}
-                className="pointer-events-none absolute inset-0 bg-[#111]"
-                aria-hidden
-              />
+            <span ref={line2Ref} className="hero-line block">
+              in the <em className="italic">margins.</em>
             </span>
           </h1>
 
           <p
             ref={sublineRef}
-            className="mt-7 max-w-[32ch] font-[family-name:var(--font-sans)] text-[#111] opacity-70"
+            className="hero-sub mt-7 max-w-[32ch] font-[family-name:var(--font-sans)] text-[#111] opacity-70"
             style={{ fontSize: "19px", lineHeight: 1.5 }}
           >
             A phone designed to be put down.
@@ -274,7 +271,7 @@ export function Hero() {
 
           <div
             ref={ctaRowRef}
-            className="mt-10 flex flex-wrap items-center gap-6"
+            className="hero-cta mt-10 flex flex-wrap items-center gap-6"
           >
             <Link
               href="#preorder"
@@ -288,7 +285,7 @@ export function Hero() {
           </div>
         </div>
 
-        <div className="flex justify-center lg:col-span-5 lg:col-start-8 lg:justify-self-center lg:self-end">
+        <div className="flex justify-center max-lg:-mt-2 lg:col-span-5 lg:col-start-8 lg:mt-0 lg:justify-self-center lg:self-end">
           <div
             ref={phoneRef}
             className="w-[min(78vw,420px)] lg:w-[clamp(320px,34vw,560px)]"

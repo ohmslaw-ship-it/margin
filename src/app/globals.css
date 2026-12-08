@@ -27,3 +27,18 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .hero-intro .hero-line {
+    clip-path: inset(0 0 100% 0);
+  }
+
+  .hero-intro .hero-sub,
+  .hero-intro .hero-cta {
+    opacity: 0;
+  }
+
+  .hero-intro .hero-screen-state {
+    clip-path: inset(0 0 100% 0);
+  }
+}
