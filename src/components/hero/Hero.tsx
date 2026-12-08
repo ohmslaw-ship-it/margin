@@ -41,8 +41,16 @@ export function Hero() {
           y: 0,
           clearProps: "transform",
         });
-        gsap.set(sublineRef.current, { opacity: 0.7, y: 0, clearProps: "transform" });
-        gsap.set(ctaRowRef.current, { opacity: 1, y: 0, clearProps: "transform" });
+        gsap.set(sublineRef.current, {
+          opacity: 0.7,
+          y: 0,
+          clearProps: "transform",
+        });
+        gsap.set(ctaRowRef.current, {
+          opacity: 1,
+          y: 0,
+          clearProps: "transform",
+        });
         gsap.set(phoneRef.current, { y: 0, clearProps: "transform" });
         gsap.set(textBlockRef.current, { opacity: 1, clearProps: "all" });
       });
@@ -174,7 +182,7 @@ export function Hero() {
   return (
     <section
       ref={sectionRef}
-      className="hero-intro relative min-h-svh overflow-hidden bg-[#f4f3ef]"
+      className="hero-intro relative h-svh overflow-hidden bg-[#f4f3ef]"
     >
       <noscript>
         <style>{`
@@ -191,10 +199,11 @@ export function Hero() {
         style={{ paddingInline: "clamp(20px, 5vw, 80px)" }}
       >
         <span
+          aria-label="Margin"
           className="font-[family-name:var(--font-display)] text-[#111]"
-          style={{ fontSize: "26px", letterSpacing: "-0.01em" }}
+          style={{ fontSize: "34px", letterSpacing: "-0.02em" }}
         >
-          Margin
+          m.
         </span>
         <Link
           href="#preorder"
@@ -256,9 +265,13 @@ export function Hero() {
 
         <div
           ref={phoneRef}
-          className="hero-phone mx-auto mt-7 mb-[calc(-1*min(74vw,340px)*1152/864*0.14)] w-[min(74vw,340px)] lg:mt-9 lg:mb-[calc(-1*clamp(360px,34vw,500px)*1152/864*0.14)] lg:w-[clamp(360px,34vw,500px)]"
+          className="hero-phone pointer-events-none mx-auto [--hero-phone-w:min(146vw,82vh)] lg:[--hero-phone-w:min(62vw,84vh,900px)] w-[var(--hero-phone-w)] mt-[calc(24px-var(--hero-phone-w)*177/864)] lg:mt-[calc(28px-var(--hero-phone-w)*177/864)]"
         >
-          <MarginDevice finish="white" priority sizes="(max-width: 1023px) 74vw, 34vw">
+          <MarginDevice
+            finish="white"
+            priority
+            sizes="(max-width: 1023px) 146vw, 62vw"
+          >
             <HeroScreen ref={screenHandleRef} />
           </MarginDevice>
         </div>
