@@ -182,7 +182,7 @@ export function Hero() {
   return (
     <section
       ref={sectionRef}
-      className="hero-intro relative h-svh overflow-hidden bg-[#f4f3ef]"
+      className="hero-intro relative min-h-svh bg-[#f4f3ef] pb-14"
     >
       <noscript>
         <style>{`
@@ -263,17 +263,19 @@ export function Hero() {
           </div>
         </div>
 
-        <div
-          ref={phoneRef}
-          className="hero-phone pointer-events-none mx-auto [--hero-phone-w:min(146vw,82vh)] lg:[--hero-phone-w:min(62vw,84vh,900px)] w-[var(--hero-phone-w)] mt-[calc(24px-var(--hero-phone-w)*177/864)] lg:mt-[calc(28px-var(--hero-phone-w)*177/864)]"
-        >
-          <MarginDevice
-            finish="white"
-            priority
-            sizes="(max-width: 1023px) 146vw, 62vw"
+        <div className="relative left-1/2 w-screen -translate-x-1/2 overflow-x-clip">
+          <div
+            ref={phoneRef}
+            className="hero-phone pointer-events-none [--hero-phone-w:min(146vw,82vh)] lg:[--hero-phone-w:min(62vw,84vh,900px)] w-[var(--hero-phone-w)] ml-[calc((100%-var(--hero-phone-w))/2)] mt-[calc(24px-var(--hero-phone-w)*177/864)] lg:mt-[calc(28px-var(--hero-phone-w)*177/864)]"
           >
-            <HeroScreen ref={screenHandleRef} />
-          </MarginDevice>
+            <MarginDevice
+              finish="white"
+              priority
+              sizes="(max-width: 1023px) 146vw, 62vw"
+            >
+              <HeroScreen ref={screenHandleRef} />
+            </MarginDevice>
+          </div>
         </div>
       </div>
     </section>
