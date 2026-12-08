@@ -28,9 +28,34 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+.hero-line-mask {
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+  padding-right: 0.08em;
+  margin-right: -0.08em;
+}
+
+@media (min-width: 1024px) {
+  .hero-phone {
+    transform: translateY(14%);
+  }
+}
+
+@media (max-width: 1023px) {
+  .hero-phone {
+    transform: translateY(0%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-phone {
+    transform: translateY(0);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   .hero-intro .hero-line {
-    clip-path: inset(0 0 100% 0);
+    transform: translateY(110%);
   }
 
   .hero-intro .hero-sub,

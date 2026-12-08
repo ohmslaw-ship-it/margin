@@ -14,9 +14,6 @@ import {
 
 gsap.registerPlugin(ScrollTrigger);
 
-const CLIP_HIDDEN = "inset(0 0 100% 0)";
-const CLIP_VISIBLE = "inset(0 0 0% 0)";
-
 function clearHeroIntro(section: HTMLElement | null) {
   section?.classList.remove("hero-intro");
 }
@@ -42,8 +39,8 @@ export function Hero() {
         clearHeroIntro(section);
         screenHandleRef.current?.applyReducedMotion();
         gsap.set([line1Ref.current, line2Ref.current], {
-          clipPath: CLIP_VISIBLE,
-          clearProps: "clipPath",
+          y: 0,
+          clearProps: "transform",
         });
         gsap.set(sublineRef.current, { opacity: 0.7, y: 0, clearProps: "transform" });
         gsap.set(ctaRowRef.current, { opacity: 1, y: 0, clearProps: "transform" });
@@ -54,9 +51,7 @@ export function Hero() {
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         screenHandleRef.current?.prepareBlank();
 
-        gsap.set([line1Ref.current, line2Ref.current], {
-          clipPath: CLIP_HIDDEN,
-        });
+        gsap.set([line1Ref.current, line2Ref.current], { y: "110%" });
         gsap.set(sublineRef.current, { opacity: 0, y: 8 });
         gsap.set(ctaRowRef.current, { opacity: 0, y: 8 });
 
@@ -77,27 +72,27 @@ export function Hero() {
 
           master.fromTo(
             line1Ref.current,
-            { clipPath: CLIP_HIDDEN },
+            { y: "110%" },
             {
-              clipPath: CLIP_VISIBLE,
-              duration: 0.7,
-              ease: "steps(14)",
+              y: "0%",
+              duration: 0.9,
+              ease: "power3.out",
             },
             headlineStart,
           );
 
           master.fromTo(
             line2Ref.current,
-            { clipPath: CLIP_HIDDEN },
+            { y: "110%" },
             {
-              clipPath: CLIP_VISIBLE,
-              duration: 0.7,
-              ease: "steps(14)",
+              y: "0%",
+              duration: 0.9,
+              ease: "power3.out",
             },
-            headlineStart + 0.2,
+            headlineStart + 0.14,
           );
 
-          const afterHeadline = headlineStart + 0.2 + 0.7;
+          const afterHeadline = headlineStart + 0.14 + 0.9;
 
           master.to(
             sublineRef.current,
@@ -130,7 +125,6 @@ export function Hero() {
         let scrollTween: gsap.core.Tween | undefined;
 
         scrollMm.add("(min-width: 1024px)", () => {
-          gsap.set(phoneRef.current, { y: "14%" });
           scrollTween = gsap.fromTo(
             phoneRef.current,
             { y: "14%" },
@@ -148,10 +142,9 @@ export function Hero() {
         });
 
         scrollMm.add("(max-width: 1023px)", () => {
-          gsap.set(phoneRef.current, { y: "3%" });
           scrollTween = gsap.fromTo(
             phoneRef.current,
-            { y: "3%" },
+            { y: "0%" },
             {
               y: "2%",
               ease: "none",
@@ -212,7 +205,7 @@ export function Hero() {
     >
       <noscript>
         <style>{`
-          .hero-line { clip-path: inset(0 0 0% 0) !important; }
+          .hero-line { transform: none !important; }
           .hero-sub { opacity: 0.7 !important; }
           .hero-cta { opacity: 1 !important; }
           .hero-screen-state--a { clip-path: inset(0 0 0% 0) !important; }
@@ -239,7 +232,7 @@ export function Hero() {
       </header>
 
       <div
-        className="mx-auto grid min-h-svh grid-cols-1 items-start gap-[72px] pt-[120px] lg:grid-cols-12 lg:items-center lg:gap-6 lg:pt-0"
+        className="mx-auto grid min-h-svh grid-cols-1 items-start gap-6 pt-[120px] lg:grid-cols-12 lg:items-center lg:gap-6 lg:pt-0"
         style={{
           maxWidth: "1440px",
           paddingInline: "clamp(20px, 5vw, 80px)",
@@ -253,11 +246,15 @@ export function Hero() {
               letterSpacing: "-0.02em",
             }}
           >
-            <span ref={line1Ref} className="hero-line block">
-              Your life,
+            <span className="hero-line-mask block overflow-hidden">
+              <span ref={line1Ref} className="hero-line block">
+                Your life,
+              </span>
             </span>
-            <span ref={line2Ref} className="hero-line block">
-              in the <em className="italic">margins.</em>
+            <span className="hero-line-mask block overflow-hidden">
+              <span ref={line2Ref} className="hero-line block">
+                in the <em className="italic">margins.</em>
+              </span>
             </span>
           </h1>
 
@@ -285,10 +282,10 @@ export function Hero() {
           </div>
         </div>
 
-        <div className="flex justify-center max-lg:-mt-2 lg:col-span-5 lg:col-start-8 lg:mt-0 lg:justify-self-center lg:self-end">
+        <div className="flex justify-center lg:col-span-5 lg:col-start-8 lg:mt-0 lg:justify-self-center lg:self-end">
           <div
             ref={phoneRef}
-            className="w-[min(78vw,420px)] lg:w-[clamp(320px,34vw,560px)]"
+            className="hero-phone w-[min(78vw,420px)] lg:w-[clamp(320px,34vw,560px)]"
           >
             <MarginDevice finish="white" priority sizes="(max-width: 1023px) 78vw, 34vw">
               <HeroScreen ref={screenHandleRef} />
