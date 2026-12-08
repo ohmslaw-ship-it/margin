@@ -35,24 +35,6 @@ body {
   margin-right: -0.08em;
 }
 
-@media (min-width: 1024px) {
-  .hero-phone {
-    transform: translateY(14%);
-  }
-}
-
-@media (max-width: 1023px) {
-  .hero-phone {
-    transform: translateY(0%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-phone {
-    transform: translateY(0);
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   .hero-intro .hero-line {
     transform: translateY(110%);

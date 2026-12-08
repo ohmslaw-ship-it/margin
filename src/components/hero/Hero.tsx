@@ -8,7 +8,6 @@ import { useGSAP } from "@gsap/react";
 import { MarginDevice } from "@/components/device/MarginDevice";
 import {
   HeroScreen,
-  REFRESH_CONTENT_PRINT_START,
   type HeroScreenHandle,
 } from "@/components/hero/HeroScreen";
 
@@ -21,7 +20,7 @@ function clearHeroIntro(section: HTMLElement | null) {
 export function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
   const screenHandleRef = useRef<HeroScreenHandle>(null);
-  const textColRef = useRef<HTMLDivElement>(null);
+  const textBlockRef = useRef<HTMLDivElement>(null);
   const phoneRef = useRef<HTMLDivElement>(null);
   const line1Ref = useRef<HTMLSpanElement>(null);
   const line2Ref = useRef<HTMLSpanElement>(null);
@@ -45,7 +44,7 @@ export function Hero() {
         gsap.set(sublineRef.current, { opacity: 0.7, y: 0, clearProps: "transform" });
         gsap.set(ctaRowRef.current, { opacity: 1, y: 0, clearProps: "transform" });
         gsap.set(phoneRef.current, { y: 0, clearProps: "transform" });
-        gsap.set(textColRef.current, { y: 0, opacity: 1, clearProps: "all" });
+        gsap.set(textBlockRef.current, { opacity: 1, clearProps: "all" });
       });
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
@@ -54,6 +53,7 @@ export function Hero() {
         gsap.set([line1Ref.current, line2Ref.current], { y: "110%" });
         gsap.set(sublineRef.current, { opacity: 0, y: 8 });
         gsap.set(ctaRowRef.current, { opacity: 0, y: 8 });
+        gsap.set(phoneRef.current, { y: 0 });
 
         let loadStarted = false;
 
@@ -63,22 +63,21 @@ export function Hero() {
           clearHeroIntro(section);
 
           const refresh = screenHandleRef.current?.playRefresh("A");
-          if (!refresh) return;
-
           const master = gsap.timeline();
-          master.add(refresh, 0);
 
-          const headlineStart = REFRESH_CONTENT_PRINT_START;
+          if (refresh) {
+            master.add(refresh);
+          }
 
           master.fromTo(
             line1Ref.current,
             { y: "110%" },
             {
               y: "0%",
-              duration: 0.9,
+              duration: 0.85,
               ease: "power3.out",
             },
-            headlineStart,
+            refresh ? ">" : 0,
           );
 
           master.fromTo(
@@ -86,23 +85,21 @@ export function Hero() {
             { y: "110%" },
             {
               y: "0%",
-              duration: 0.9,
+              duration: 0.85,
               ease: "power3.out",
             },
-            headlineStart + 0.14,
+            "<0.12",
           );
-
-          const afterHeadline = headlineStart + 0.14 + 0.9;
 
           master.to(
             sublineRef.current,
             {
               opacity: 0.7,
               y: 0,
-              duration: 0.6,
+              duration: 0.55,
               ease: "power2.out",
             },
-            afterHeadline,
+            ">",
           );
 
           master.to(
@@ -110,60 +107,37 @@ export function Hero() {
             {
               opacity: 1,
               y: 0,
-              duration: 0.6,
+              duration: 0.55,
               ease: "power2.out",
             },
-            afterHeadline + 0.1,
+            "<0.47",
           );
         };
 
         void document.fonts.ready.then(() => {
-          gsap.delayedCall(0.35, runLoadSequence);
+          gsap.delayedCall(0.25, runLoadSequence);
         });
 
-        const scrollMm = gsap.matchMedia();
-        let scrollTween: gsap.core.Tween | undefined;
-
-        scrollMm.add("(min-width: 1024px)", () => {
-          scrollTween = gsap.fromTo(
-            phoneRef.current,
-            { y: "14%" },
-            {
-              y: "2%",
-              ease: "none",
-              scrollTrigger: {
-                trigger: section,
-                start: "top top",
-                end: "bottom top",
-                scrub: true,
-              },
-            },
-          );
-        });
-
-        scrollMm.add("(max-width: 1023px)", () => {
-          scrollTween = gsap.fromTo(
-            phoneRef.current,
-            { y: "0%" },
-            {
-              y: "2%",
-              ease: "none",
-              scrollTrigger: {
-                trigger: section,
-                start: "top top",
-                end: "bottom top",
-                scrub: true,
-              },
-            },
-          );
-        });
-
-        const textScrollTween = gsap.fromTo(
-          textColRef.current,
-          { y: 0, opacity: 1 },
+        const phoneScroll = gsap.fromTo(
+          phoneRef.current,
+          { y: 0 },
           {
-            y: -60,
-            opacity: 0.25,
+            y: -24,
+            ease: "none",
+            scrollTrigger: {
+              trigger: section,
+              start: "top top",
+              end: "bottom top",
+              scrub: true,
+            },
+          },
+        );
+
+        const textScroll = gsap.fromTo(
+          textBlockRef.current,
+          { opacity: 1 },
+          {
+            opacity: 0.4,
             ease: "none",
             scrollTrigger: {
               trigger: section,
@@ -186,9 +160,8 @@ export function Hero() {
         });
 
         return () => {
-          scrollMm.revert();
-          scrollTween?.scrollTrigger?.kill();
-          textScrollTween?.scrollTrigger?.kill();
+          phoneScroll.scrollTrigger?.kill();
+          textScroll.scrollTrigger?.kill();
           stateTrigger.kill();
         };
       });
@@ -232,17 +205,17 @@ export function Hero() {
       </header>
 
       <div
-        className="mx-auto grid min-h-svh grid-cols-1 items-start gap-6 pt-[120px] lg:grid-cols-12 lg:items-center lg:gap-6 lg:pt-0"
+        className="relative z-10 mx-auto text-center pt-[100px] lg:pt-[108px]"
         style={{
           maxWidth: "1440px",
           paddingInline: "clamp(20px, 5vw, 80px)",
         }}
       >
-        <div ref={textColRef} className="lg:col-span-7">
+        <div ref={textBlockRef}>
           <h1
-            className="font-[family-name:var(--font-display)] text-[clamp(48px,13vw,76px)] font-normal text-[#111] lg:text-[clamp(56px,8.4vw,144px)]"
+            className="font-[family-name:var(--font-display)] text-[clamp(42px,11vw,64px)] font-normal text-[#111] lg:text-[clamp(44px,5.2vw,80px)]"
             style={{
-              lineHeight: 0.92,
+              lineHeight: 0.94,
               letterSpacing: "-0.02em",
             }}
           >
@@ -260,15 +233,14 @@ export function Hero() {
 
           <p
             ref={sublineRef}
-            className="hero-sub mt-7 max-w-[32ch] font-[family-name:var(--font-sans)] text-[#111] opacity-70"
-            style={{ fontSize: "19px", lineHeight: 1.5 }}
+            className="hero-sub mx-auto mt-[18px] max-w-[32ch] font-[family-name:var(--font-sans)] text-[18px] leading-normal text-[#111] opacity-70"
           >
             A phone designed to be put down.
           </p>
 
           <div
             ref={ctaRowRef}
-            className="hero-cta mt-10 flex flex-wrap items-center gap-6"
+            className="hero-cta mt-[22px] flex flex-wrap items-center justify-center gap-5"
           >
             <Link
               href="#preorder"
@@ -282,15 +254,13 @@ export function Hero() {
           </div>
         </div>
 
-        <div className="flex justify-center lg:col-span-5 lg:col-start-8 lg:mt-0 lg:justify-self-center lg:self-end">
-          <div
-            ref={phoneRef}
-            className="hero-phone w-[min(78vw,420px)] lg:w-[clamp(320px,34vw,560px)]"
-          >
-            <MarginDevice finish="white" priority sizes="(max-width: 1023px) 78vw, 34vw">
-              <HeroScreen ref={screenHandleRef} />
-            </MarginDevice>
-          </div>
+        <div
+          ref={phoneRef}
+          className="hero-phone mx-auto mt-7 mb-[calc(-1*min(74vw,340px)*1152/864*0.14)] w-[min(74vw,340px)] lg:mt-9 lg:mb-[calc(-1*clamp(360px,34vw,500px)*1152/864*0.14)] lg:w-[clamp(360px,34vw,500px)]"
+        >
+          <MarginDevice finish="white" priority sizes="(max-width: 1023px) 74vw, 34vw">
+            <HeroScreen ref={screenHandleRef} />
+          </MarginDevice>
         </div>
       </div>
     </section>
