@@ -222,7 +222,7 @@ export const HeroScreen = forwardRef<HeroScreenHandle>(function HeroScreen(
         aria-hidden={activeState !== "B"}
       >
         <p
-          className="font-[family-name:var(--font-display)] italic text-[#111]"
+          className="font-[family-name:var(--font-screen)] font-normal text-[#111]"
           style={{
             fontSize: "14cqw",
             lineHeight: 1,

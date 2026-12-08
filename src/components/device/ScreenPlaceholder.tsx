@@ -8,7 +8,7 @@ export function ScreenPlaceholder() {
         }}
       >
         <p
-          className="font-[family-name:var(--font-display)]"
+          className="font-[family-name:var(--font-screen)] font-normal"
           style={{
             fontSize: "26cqw",
             lineHeight: 1,
@@ -17,7 +17,7 @@ export function ScreenPlaceholder() {
           7:12
         </p>
         <p
-          className="font-[family-name:var(--font-sans)]"
+          className="font-[family-name:var(--font-screen)]"
           style={{
             marginTop: "3cqw",
             fontSize: "5.2cqw",
@@ -30,7 +30,7 @@ export function ScreenPlaceholder() {
       </div>
 
       <p
-        className="absolute left-0 right-0 font-[family-name:var(--font-sans)]"
+        className="absolute left-0 right-0 font-[family-name:var(--font-screen)]"
         style={{
           bottom: "8cqh",
           fontSize: "4.6cqw",

@@ -18,6 +18,7 @@
   --color-eink-ink: var(--eink-ink);
   --font-sans: var(--font-sans), system-ui, sans-serif;
   --font-display: var(--font-display), serif;
+  --font-screen: var(--font-screen), sans-serif;
 }
 
 body {
