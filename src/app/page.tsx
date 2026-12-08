@@ -1,4 +1,5 @@
 import { Hero } from "@/components/hero/Hero";
+import { Manifesto } from "@/components/manifesto/Manifesto";
 
 export default function Home() {
   return (
@@ -9,6 +10,7 @@ export default function Home() {
           Next: lifestyle photo
         </p>
       </section>
+      <Manifesto />
     </main>
   );
 }
