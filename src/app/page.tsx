@@ -1,13 +1,13 @@
 import { Hero } from "@/components/hero/Hero";
 import { Lifestyle } from "@/components/lifestyle/Lifestyle";
-import { Manifesto } from "@/components/manifesto/Manifesto";
+import { OsDemo } from "@/components/os/OsDemo";
 
 export default function Home() {
   return (
     <main>
       <Hero />
       <Lifestyle />
-      <Manifesto />
+      <OsDemo />
     </main>
   );
 }
