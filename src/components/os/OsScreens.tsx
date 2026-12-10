@@ -167,17 +167,18 @@ function MapsScreen() {
             aria-hidden
           >
             <path
-              d="M15 6l-6 6 6 6"
+              d="M16 21V12a3 3 0 0 0-3-3H6"
               stroke="#111"
               strokeWidth="2.2"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
             <path
-              d="M9 12h10"
+              d="M10 5L6 9l4 4"
               stroke="#111"
               strokeWidth="2.2"
               strokeLinecap="round"
+              strokeLinejoin="round"
             />
           </svg>
           <div>
@@ -199,40 +200,57 @@ function MapsScreen() {
           <svg
             className="h-full w-full"
             viewBox="0 0 100 120"
-            preserveAspectRatio="xMidYMid slice"
+            preserveAspectRatio="xMidYMid meet"
             aria-hidden
           >
-            <g stroke="#111" strokeOpacity="0.22" strokeWidth="0.8">
-              <line x1="0" y1="30" x2="100" y2="30" />
-              <line x1="0" y1="60" x2="100" y2="60" />
-              <line x1="0" y1="90" x2="100" y2="90" />
-              <line x1="20" y1="0" x2="20" y2="120" />
-              <line x1="50" y1="0" x2="50" y2="120" />
-              <line x1="80" y1="0" x2="80" y2="120" />
-              <line x1="0" y1="0" x2="100" y2="120" />
-              <line x1="50" y1="60" x2="100" y2="30" />
-            </g>
+            <line
+              x1="56"
+              y1="124"
+              x2="56"
+              y2="-4"
+              stroke="#111"
+              strokeOpacity="0.12"
+              strokeWidth="12"
+              strokeLinecap="butt"
+            />
+            <line
+              x1="56"
+              y1="38"
+              x2="-4"
+              y2="38"
+              stroke="#111"
+              strokeOpacity="0.12"
+              strokeWidth="12"
+              strokeLinecap="butt"
+            />
             <path
-              data-os="map-route"
-              d="M50 112 L50 60 L20 60 L20 28"
+              d="M56 120 V38 H-4"
               fill="none"
               stroke="#111"
-              strokeWidth="2.4"
-              strokeLinecap="round"
+              strokeWidth="2.6"
               strokeLinejoin="round"
-              pathLength={1}
-              strokeDasharray={1}
-              strokeDashoffset={1}
             />
-            <circle data-os="map-dot" cx="50" cy="112" r="2.2" fill="#111" />
-            <circle
-              cx="20"
-              cy="28"
-              r="2.6"
-              fill="none"
-              stroke="#111"
-              strokeWidth="1.2"
-            />
+            <text
+              x="6"
+              y="29"
+              fill="#111"
+              style={{
+                fontFamily: "var(--font-screen)",
+                fontWeight: 500,
+                fontSize: 6,
+              }}
+            >
+              FC Road
+            </text>
+            <g data-os="map-you">
+              <polygon
+                points="56,98 61.5,109 56,106 50.5,109"
+                fill="#111"
+                stroke="#f4f3ef"
+                strokeWidth="2.4"
+                strokeLinejoin="round"
+              />
+            </g>
           </svg>
         </div>
       </div>
@@ -257,21 +275,41 @@ function MusicScreen() {
         </p>
         <h2
           className={`mt-[2cqh] ${screenText}`}
-          style={{ fontSize: "9cqw", lineHeight: 1.05 }}
+          style={{ fontSize: "12cqw", lineHeight: 1.02 }}
         >
           Clair de Lune
         </h2>
         <p className={`mt-[1.5cqh] ${screenText}`} style={{ fontSize: "5.6cqw" }}>
           Debussy
         </p>
-        <div className="mt-[8cqh]">
+        <div className="absolute top-[40cqh] right-0 left-0">
+          <p
+            className={`${screenText} opacity-60`}
+            style={{ fontSize: "4.6cqw" }}
+          >
+            Up next
+          </p>
+          <p
+            className={`mt-[1cqh] ${screenText}`}
+            style={{ fontSize: "5.6cqw" }}
+          >
+            Gymnopédie No. 1
+          </p>
+          <p
+            className={`${screenText} opacity-70`}
+            style={{ fontSize: "4.6cqw" }}
+          >
+            Satie
+          </p>
+        </div>
+        <div className="absolute right-0 bottom-[22cqh] left-0">
           <div
-            className="h-[1.5px] w-full bg-[#111]/30"
+            className="relative h-[1.4cqw] w-full overflow-hidden rounded-full bg-[#111]/15"
             role="presentation"
           >
             <div
               data-os="music-fill"
-              className="h-[1.5cqw] w-full origin-left bg-[#111]"
+              className="absolute inset-0 origin-left bg-[#111]"
               style={{ transform: "scaleX(0.24)" }}
             />
           </div>

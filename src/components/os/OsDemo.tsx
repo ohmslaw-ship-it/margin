@@ -3,12 +3,11 @@
 import { useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 import { useGSAP } from "@gsap/react";
 import { MarginDevice } from "@/components/device/MarginDevice";
 import { OsScreens } from "@/components/os/OsScreens";
 
-gsap.registerPlugin(ScrollTrigger, MotionPathPlugin);
+gsap.registerPlugin(ScrollTrigger);
 
 const STEPS = [
   {
@@ -117,30 +116,22 @@ export function OsDemo() {
         const homeBar = q('[data-os="home-bar"]')[0];
         const homeBarInner = q('[data-os="home-bar-inner"]')[0];
         const msgs = q('[data-os="msg"]');
-        const mapRouteEl = section.querySelector('[data-os="map-route"]');
-        const mapRoute =
-          mapRouteEl instanceof SVGPathElement ? mapRouteEl : null;
-        const mapDotEl = section.querySelector('[data-os="map-dot"]');
-        const mapDot =
-          mapDotEl instanceof SVGCircleElement ? mapDotEl : null;
+        const mapYouEl = section.querySelector('[data-os="map-you"]');
+        const mapYou =
+          mapYouEl instanceof SVGGElement ? mapYouEl : null;
         const mapDist = q('[data-os="map-dist"]')[0];
         const musicFill = q('[data-os="music-fill"]')[0];
         const musicTime = q('[data-os="music-time"]')[0];
 
         gsap.set(homeRows, { clipPath: "inset(0 0% 0 0)" });
         if (homeBar) {
-          gsap.set(homeBar, { opacity: 1, y: "34.5cqh" });
+          gsap.set(homeBar, { opacity: 1, yPercent: 300 });
         }
         if (homeBarInner) {
-          gsap.set(homeBarInner, { y: "-34.5cqh" });
+          gsap.set(homeBarInner, { yPercent: -(3 * (100 / 7)) });
         }
-        gsap.set(msgs, { opacity: 1, y: 0 });
-        if (mapRoute) gsap.set(mapRoute, { strokeDashoffset: 0 });
-        if (mapDot) {
-          gsap.set(mapDot, {
-            attr: { cx: 20, cy: 28 },
-          });
-        }
+        gsap.set(msgs, { opacity: 1, yPercent: 0 });
+        if (mapYou) gsap.set(mapYou, { y: -52 });
         if (mapDist) mapDist.textContent = "50";
         if (musicFill) gsap.set(musicFill, { scaleX: 0.61 });
         if (musicTime) musicTime.textContent = "3:05";
@@ -169,10 +160,9 @@ export function OsDemo() {
         const homeBar = q('[data-os="home-bar"]')[0];
         const homeBarInner = q('[data-os="home-bar-inner"]')[0];
         const msgs = q('[data-os="msg"]');
-        const mapRouteEl = section.querySelector('[data-os="map-route"]');
-        const mapRoute =
-          mapRouteEl instanceof SVGPathElement ? mapRouteEl : null;
-        const mapDot = q('[data-os="map-dot"]')[0];
+        const mapYouEl = section.querySelector('[data-os="map-you"]');
+        const mapYou =
+          mapYouEl instanceof SVGGElement ? mapYouEl : null;
         const mapDist = q('[data-os="map-dist"]')[0];
         const musicFill = q('[data-os="music-fill"]')[0];
         const musicTime = q('[data-os="music-time"]')[0];
@@ -181,14 +171,15 @@ export function OsDemo() {
         stepIndexRef.current = 0;
 
         gsap.set(homeRows, { clipPath: "inset(0 100% 0 0)" });
-        gsap.set(homeBar, { opacity: 0, y: 0 });
-        gsap.set(homeBarInner, { y: 0 });
-        gsap.set(msgs, { opacity: 0, y: "2cqh" });
-        if (mapRoute) gsap.set(mapRoute, { strokeDashoffset: 1 });
+        gsap.set(homeBar, { opacity: 0, yPercent: 0 });
+        gsap.set(homeBarInner, { yPercent: 0 });
+        gsap.set(msgs, { opacity: 0, yPercent: 30 });
         if (musicFill) gsap.set(musicFill, { scaleX: 0.24 });
         if (musicTime) musicTime.textContent = "1:12";
 
-        const barTravel = "34.5cqh";
+        const MSG_THRESHOLDS = [1.1, 1.3, 1.5, 1.7];
+        let lastShown = 0;
+        let lastBarRow = -1;
 
         const distObj = { v: 400 };
         let lastDistLabel = "";
@@ -204,7 +195,50 @@ export function OsDemo() {
             scrub: 0.6,
           },
           onUpdate: () => {
-            syncIndexFromProgress(tl.progress());
+            const progress = tl.progress();
+            syncIndexFromProgress(progress);
+
+            const p = progress * 4;
+
+            let shown = 0;
+            for (const threshold of MSG_THRESHOLDS) {
+              if (p >= threshold) shown++;
+            }
+            if (shown !== lastShown) {
+              msgs.forEach((msg, i) => {
+                const shouldShow = i < shown;
+                const wasShowing = i < lastShown;
+                if (shouldShow && !wasShowing) {
+                  gsap.to(msg, {
+                    opacity: 1,
+                    yPercent: 0,
+                    duration: 0.15,
+                    ease: "power2.out",
+                    overwrite: true,
+                  });
+                } else if (!shouldShow && wasShowing) {
+                  gsap.killTweensOf(msg);
+                  gsap.set(msg, { opacity: 0, yPercent: 30 });
+                }
+              });
+              lastShown = shown;
+            }
+
+            let barRow = -1;
+            if (p >= 0.86) barRow = 3;
+            else if (p >= 0.74) barRow = 2;
+            else if (p >= 0.62) barRow = 1;
+            else if (p >= 0.5) barRow = 0;
+
+            if (barRow !== lastBarRow) {
+              const row = Math.max(barRow, 0);
+              gsap.set(homeBar, {
+                opacity: barRow < 0 ? 0 : 1,
+                yPercent: row * 100,
+              });
+              gsap.set(homeBarInner, { yPercent: -row * (100 / 7) });
+              lastBarRow = barRow;
+            }
           },
         });
 
@@ -220,51 +254,8 @@ export function OsDemo() {
           0.05,
         );
 
-        tl.set(homeBar, { opacity: 1 }, 0.5);
-        tl.fromTo(
-          homeBar,
-          { y: 0 },
-          { y: barTravel, ease: "steps(3)", duration: 0.3 },
-          0.55,
-        );
-        tl.fromTo(
-          homeBarInner,
-          { y: 0 },
-          { y: `-${barTravel}`, ease: "steps(3)", duration: 0.3 },
-          0.55,
-        );
-
-        msgs.forEach((msg, i) => {
-          tl.fromTo(
-            msg,
-            { opacity: 0, y: "2cqh" },
-            { opacity: 1, y: 0, ease: "steps(3)", duration: 0.06 },
-            1.1 + i * 0.2,
-          );
-        });
-
-        if (mapRoute) {
-          tl.fromTo(
-            mapRoute,
-            { strokeDashoffset: 1 },
-            { strokeDashoffset: 0, duration: 0.8 },
-            2.05,
-          );
-        }
-
-        if (mapDot && mapRoute) {
-          tl.to(
-            mapDot,
-            {
-              duration: 0.8,
-              motionPath: {
-                path: mapRoute,
-                align: mapRoute,
-                alignOrigin: [0.5, 0.5],
-              },
-            },
-            2.05,
-          );
+        if (mapYou) {
+          tl.fromTo(mapYou, { y: 0 }, { y: -52, duration: 0.8 }, 2.05);
         }
 
         tl.fromTo(
@@ -370,20 +361,20 @@ export function OsDemo() {
       <div className="sticky top-0 h-svh">
         <div className="mx-auto flex h-full max-w-[1360px] flex-col items-center px-[5vw] pt-[7svh] lg:grid lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-[4vw] lg:pt-0">
           <div
-            className="h-[58svh] w-auto max-w-[86vw] justify-self-center lg:h-[84svh] lg:max-w-[46vw]"
+            className="h-[68svh] w-auto max-w-[96vw] justify-self-center lg:h-[110svh] lg:max-w-[58vw]"
             style={{ aspectRatio: "864 / 1152" }}
           >
             <MarginDevice
               finish="white"
               side="front"
-              sizes="(max-width: 1024px) 80vw, 46vw"
+              sizes="(max-width: 1024px) 96vw, 58vw"
               className="h-full w-auto"
             >
               <OsScreens />
             </MarginDevice>
           </div>
 
-          <div className="mt-6 w-full lg:mt-0">
+          <div className="-mt-[3svh] w-full lg:mt-0">
             <ol
               className="hidden list-none lg:block"
               aria-hidden
@@ -420,7 +411,7 @@ export function OsDemo() {
               className="mx-auto mt-4 max-w-[32ch] text-center lg:mx-0 lg:mt-10 lg:max-w-none lg:text-left"
               aria-live="polite"
             >
-              <div className="min-h-[9rem]">
+              <div className="min-h-[10rem]">
                 <div
                   ref={titleMaskRef}
                   className="overflow-hidden font-[family-name:var(--font-display)] text-[clamp(28px,7vw,36px)] leading-[1.02] tracking-[-0.02em] text-[#111] lg:font-[family-name:var(--font-sans)] lg:text-xl lg:font-medium lg:tracking-normal"
@@ -432,7 +423,7 @@ export function OsDemo() {
                 <div ref={bodyMaskRef} className="mt-3 overflow-hidden lg:mt-3">
                   <p
                     ref={bodyInnerRef}
-                    className="max-w-[32ch] font-[family-name:var(--font-sans)] text-base leading-[1.55] text-[#111]/65 lg:max-w-[34ch] lg:text-[17px]"
+                    className="max-w-[32ch] font-[family-name:var(--font-sans)] text-base leading-[1.55] text-[#111]/65 lg:max-w-[34ch] lg:text-[18px] lg:text-[#111]/70"
                   >
                     {step.body}
                   </p>
