@@ -259,6 +259,13 @@ export function Preorder() {
             <legend className="sr-only">Finish</legend>
             {FINISH_OPTIONS.map((option, index) => {
               const selected = finish === option.value;
+              const swatchShadow = [
+                option.ring ? "inset 0 0 0 1px rgba(17,17,17,0.35)" : null,
+                selected ? "0 0 0 3px #f4f3ef, 0 0 0 4px #111" : null,
+              ]
+                .filter(Boolean)
+                .join(", ");
+
               return (
                 <label
                   key={option.value}
@@ -273,17 +280,16 @@ export function Preorder() {
                     className="sr-only"
                   />
                   <span
-                    className="size-3.5 shrink-0 rounded-full"
+                    className="size-[18px] shrink-0 rounded-full"
                     style={{
                       backgroundColor: option.swatch,
-                      boxShadow: option.ring
-                        ? "0 0 0 1px rgba(17,17,17,0.4)"
-                        : undefined,
+                      boxShadow: swatchShadow || undefined,
+                      transition: "box-shadow 200ms ease",
                     }}
                     aria-hidden
                   />
                   <span
-                    className={`font-[family-name:var(--font-sans)] text-[18px] transition-opacity hover:opacity-100${selected ? "underline decoration-1 underline-offset-[6px] opacity-100" : "opacity-[0.55]"}`}
+                    className={`font-[family-name:var(--font-sans)] text-[18px] transition-opacity hover:opacity-100 ${selected ? "underline decoration-1 underline-offset-[6px] opacity-100" : "opacity-[0.55]"}`}
                   >
                     {option.label}
                   </span>
