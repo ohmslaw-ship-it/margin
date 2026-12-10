@@ -262,14 +262,14 @@ export function Hardware() {
   const [sideDesktop, setSideDesktop] = useState<"front" | "back">("front");
   const [sideMobile, setSideMobile] = useState<"front" | "back">("front");
 
-  const stepRef = useRef(0);
-  const sideDesktopRef = useRef<"front" | "back">("front");
-  const calloutShownRef = useRef<boolean[]>(
+  const stepRef = useRef(-1);
+  const sideRef = useRef<"front" | "back">("front");
+  const flippingRef = useRef(false);
+  const shownRef = useRef<boolean[]>(
     Array.from({ length: CALLOUT_COUNT }, () => false),
   );
-  const flipTlDesktopRef = useRef<gsap.core.Timeline | null>(null);
+  const flipTlRef = useRef<gsap.core.Timeline | null>(null);
   const flipTlMobileRef = useRef<gsap.core.Timeline | null>(null);
-  const hideFrontTlRef = useRef<gsap.core.Timeline | null>(null);
   const calloutTlRefs = useRef<(gsap.core.Timeline | null)[]>(
     Array.from({ length: CALLOUT_COUNT }, () => null),
   );
@@ -288,99 +288,176 @@ export function Hardware() {
       const texts = calloutTextRefs.current;
 
       const setDesktopSide = (side: "front" | "back") => {
-        sideDesktopRef.current = side;
+        sideRef.current = side;
         setSideDesktop(side);
       };
 
-      const resetCalloutLayers = (index: number) => {
-        const dot = dots[index];
-        const line = lines[index];
-        const text = texts[index];
-        if (!dot || !line || !text) return;
-        gsap.set(dot, { opacity: 0 });
-        gsap.set(line, { scaleX: 0, opacity: 1 });
-        gsap.set(text, { opacity: 0, y: 6 });
-      };
+      let flipHideDelay: gsap.core.Tween | null = null;
 
-      const hideCallout = (index: number, instant: boolean) => {
-        calloutTlRefs.current[index]?.kill();
-        calloutTlRefs.current[index] = null;
+      const calloutSide = (i: number): "front" | "back" =>
+        i < 2 ? "front" : "back";
 
-        const dot = dots[index];
-        const line = lines[index];
-        const text = texts[index];
+      const wantVisible = (i: number): boolean =>
+        !flippingRef.current &&
+        sideRef.current === calloutSide(i) &&
+        calloutShouldShow(i, stepRef.current);
+
+      const animateCallout = (
+        i: number,
+        visible: boolean,
+        instant: boolean,
+      ) => {
+        calloutTlRefs.current[i]?.kill();
+        calloutTlRefs.current[i] = null;
+
+        const dot = dots[i];
+        const line = lines[i];
+        const text = texts[i];
         if (!dot || !line || !text) return;
 
         if (instant) {
-          resetCalloutLayers(index);
+          if (visible) {
+            gsap.set(dot, { opacity: 1 });
+            gsap.set(line, { scaleX: 1, opacity: 1 });
+            gsap.set(text, { opacity: 1, y: 0 });
+          } else {
+            gsap.set(dot, { opacity: 0 });
+            gsap.set(line, { scaleX: 0 });
+            gsap.set(text, { opacity: 0, y: 6 });
+          }
           return;
         }
 
-        calloutTlRefs.current[index] = gsap.timeline({
-          onComplete: () => {
-            calloutTlRefs.current[index] = null;
-            resetCalloutLayers(index);
-          },
-        });
-        calloutTlRefs.current[index].to([dot, line, text], {
-          opacity: 0,
-          duration: 0.15,
-          ease: "power1.out",
-        });
-      };
-
-      const showCallout = (index: number, instant: boolean) => {
-        calloutTlRefs.current[index]?.kill();
-        calloutTlRefs.current[index] = null;
-
-        const dot = dots[index];
-        const line = lines[index];
-        const text = texts[index];
-        if (!dot || !line || !text) return;
-
-        resetCalloutLayers(index);
-
-        if (instant) {
-          gsap.set(dot, { opacity: 1 });
-          gsap.set(line, { scaleX: 1, opacity: 1 });
-          gsap.set(text, { opacity: 1, y: 0 });
-          return;
-        }
-
-        calloutTlRefs.current[index] = gsap.timeline({
-          onComplete: () => {
-            calloutTlRefs.current[index] = null;
-          },
-        });
-        calloutTlRefs.current[index]
-          .to(dot, { opacity: 1, duration: 0.15, ease: "power1.out" })
-          .to(
+        if (visible) {
+          const tl = gsap.timeline({
+            onComplete: () => {
+              calloutTlRefs.current[i] = null;
+            },
+          });
+          calloutTlRefs.current[i] = tl;
+          tl.to(dot, { opacity: 1, duration: 0.15, ease: "power1.out" }).to(
             line,
-            { scaleX: 1, duration: 0.35, ease: "power2.out" },
+            { scaleX: 1, opacity: 1, duration: 0.35, ease: "power2.out" },
             "<",
-          )
-          .to(
+          ).to(
             text,
             { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" },
             "-=0.05",
           );
-      };
-
-      const syncCallouts = (step: number, instant: boolean) => {
-        for (let i = 0; i < CALLOUT_COUNT; i += 1) {
-          const shouldShow = calloutShouldShow(i, step);
-          if (shouldShow === calloutShownRef.current[i]) continue;
-          calloutShownRef.current[i] = shouldShow;
-          if (shouldShow) showCallout(i, instant);
-          else hideCallout(i, instant);
+        } else {
+          const tl = gsap.timeline({
+            onComplete: () => {
+              calloutTlRefs.current[i] = null;
+              gsap.set(line, { scaleX: 0 });
+              gsap.set(text, { y: 6 });
+            },
+          });
+          calloutTlRefs.current[i] = tl;
+          tl.to([dot, line, text], {
+            opacity: 0,
+            duration: 0.15,
+            ease: "power1.out",
+          });
         }
       };
 
-      const killDesktopMotion = () => {
-        hideFrontTlRef.current?.kill();
-        hideFrontTlRef.current = null;
-        flipTlDesktopRef.current?.kill();
-        flipTlDesktopRef.current = null;
+      const renderDesktop = (instant: boolean) => {
+        const targetSide: "front" | "back" =
+          stepRef.current >= 3 ? "back" : "front";
+
+        if (targetSide !== sideRef.current && !flippingRef.current) {
+          if (instant) {
+            setDesktopSide(targetSide);
+            gsap.set(deviceFlipDesktop, { scaleX: 1 });
+          } else {
+            flippingRef.current = true;
+            flipTlRef.current?.kill();
+            flipTlRef.current = null;
+            flipHideDelay?.kill();
+            flipHideDelay = null;
+
+            for (let i = 0; i < CALLOUT_COUNT; i += 1) {
+              shownRef.current[i] = false;
+              animateCallout(i, false, false);
+            }
+
+            flipHideDelay = gsap.delayedCall(0.15, () => {
+              flipHideDelay = null;
+              if (!flippingRef.current) return;
+
+              const tl = gsap.timeline({
+                onComplete: () => {
+                  flipTlRef.current = null;
+                  flippingRef.current = false;
+                  renderDesktop(false);
+                },
+              });
+              flipTlRef.current = tl;
+              tl.to(deviceFlipDesktop, {
+                scaleX: 0,
+                duration: 0.18,
+                ease: "power2.in",
+              })
+                .add(() => {
+                  const side: "front" | "back" =
+                    stepRef.current >= 3 ? "back" : "front";
+                  setDesktopSide(side);
+                })
+                .to(deviceFlipDesktop, {
+                  scaleX: 1,
+                  duration: 0.22,
+                  ease: "power2.out",
+                });
+            });
+            return;
+          }
+        }
+
+        if (flippingRef.current) return;
+
+        for (let i = 0; i < CALLOUT_COUNT; i += 1) {
+          const v = wantVisible(i);
+          if (instant) {
+            animateCallout(i, v, true);
+            shownRef.current[i] = v;
+          } else if (v !== shownRef.current[i]) {
+            shownRef.current[i] = v;
+            animateCallout(i, v, false);
+          }
+        }
+      };
+
+      const onDesktopStep = (step: number, instant: boolean) => {
+        if (step === stepRef.current && !instant) return;
+        stepRef.current = step;
+        renderDesktop(instant);
+      };
+
+      const resetDesktopScrollState = () => {
+        stepRef.current = -1;
+        sideRef.current = "front";
+        flippingRef.current = false;
+        shownRef.current = Array.from({ length: CALLOUT_COUNT }, () => false);
+        flipHideDelay?.kill();
+        flipHideDelay = null;
+        flipTlRef.current?.kill();
+        flipTlRef.current = null;
+        for (let i = 0; i < CALLOUT_COUNT; i += 1) {
+          calloutTlRefs.current[i]?.kill();
+          calloutTlRefs.current[i] = null;
+        }
+        gsap.set(deviceFlipDesktop, { scaleX: 1 });
+        setDesktopSide("front");
+        for (let i = 0; i < CALLOUT_COUNT; i += 1) {
+          animateCallout(i, false, true);
+        }
+      };
+
+      const cleanupDesktopScroll = () => {
+        flipHideDelay?.kill();
+        flipHideDelay = null;
+        flipTlRef.current?.kill();
+        flipTlRef.current = null;
         for (let i = 0; i < CALLOUT_COUNT; i += 1) {
           calloutTlRefs.current[i]?.kill();
           calloutTlRefs.current[i] = null;
@@ -434,182 +511,39 @@ export function Hardware() {
           });
       };
 
-      const hideFrontCalloutsThen = (
-        instant: boolean,
-        onDone: () => void,
-      ) => {
-        hideFrontTlRef.current?.kill();
-        hideFrontTlRef.current = null;
+      const mm = gsap.matchMedia();
 
-        const frontEls: (HTMLElement | null)[] = [];
-        for (let i = 0; i < 2; i += 1) {
-          calloutTlRefs.current[i]?.kill();
-          calloutTlRefs.current[i] = null;
-          if (calloutShownRef.current[i]) {
-            frontEls.push(dots[i], lines[i], texts[i]);
-          }
-          calloutShownRef.current[i] = false;
-        }
+      const setupDesktopScroll = (reduced: boolean) => {
+        resetDesktopScrollState();
 
-        if (instant || frontEls.length === 0) {
-          for (let i = 0; i < 2; i += 1) resetCalloutLayers(i);
-          onDone();
-          return;
-        }
-
-        hideFrontTlRef.current = gsap.timeline({
-          onComplete: () => {
-            hideFrontTlRef.current = null;
-            for (let i = 0; i < 2; i += 1) resetCalloutLayers(i);
-            onDone();
+        const trigger = ScrollTrigger.create({
+          trigger: scrollWrap,
+          start: "top top",
+          end: "bottom bottom",
+          onUpdate: (self) => {
+            onDesktopStep(progressToStep(self.progress), reduced);
+          },
+          onRefresh: (self) => {
+            onDesktopStep(progressToStep(self.progress), true);
           },
         });
-        hideFrontTlRef.current.to(frontEls.filter(Boolean), {
-          opacity: 0,
-          duration: 0.15,
-          ease: "power1.out",
-        });
+
+        onDesktopStep(progressToStep(trigger.progress), true);
+
+        return () => {
+          trigger.kill();
+          cleanupDesktopScroll();
+        };
       };
-
-      const applyDesktopStep = (step: number, instant: boolean) => {
-        const prev = stepRef.current;
-        if (step === prev) return;
-
-        killDesktopMotion();
-
-        const enteringBackZone = prev < 3 && step >= 3;
-        const leavingBackZone = prev >= 3 && step < 3;
-        const targetBack = stepIsBack(step);
-
-        if (
-          targetBack &&
-          sideDesktopRef.current === "front" &&
-          !enteringBackZone
-        ) {
-          gsap.set(deviceFlipDesktop, { scaleX: 1 });
-          setDesktopSide("back");
-        }
-
-        if (instant) {
-          stepRef.current = step;
-          for (let i = 0; i < CALLOUT_COUNT; i += 1) {
-            const shouldShow = calloutShouldShow(i, step);
-            calloutShownRef.current[i] = shouldShow;
-            if (shouldShow) showCallout(i, true);
-            else resetCalloutLayers(i);
-          }
-          gsap.set(deviceFlipDesktop, { scaleX: 1 });
-          setDesktopSide(targetBack ? "back" : "front");
-          return;
-        }
-
-        if (enteringBackZone) {
-          stepRef.current = step;
-          hideFrontCalloutsThen(false, () => {
-            if (stepRef.current < 3) return;
-            playFlip(
-              deviceFlipDesktop,
-              true,
-              setDesktopSide,
-              flipTlDesktopRef,
-              false,
-              () => syncCallouts(stepRef.current, false),
-            );
-          });
-          return;
-        }
-
-        if (leavingBackZone) {
-          stepRef.current = step;
-          for (let i = 2; i < CALLOUT_COUNT; i += 1) {
-            if (calloutShownRef.current[i]) {
-              calloutShownRef.current[i] = false;
-              hideCallout(i, false);
-            }
-          }
-          playFlip(
-            deviceFlipDesktop,
-            false,
-            setDesktopSide,
-            flipTlDesktopRef,
-            false,
-            () => syncCallouts(stepRef.current, false),
-          );
-          return;
-        }
-
-        stepRef.current = step;
-
-        const wasBack = stepIsBack(prev);
-        if (wasBack !== targetBack) {
-          playFlip(
-            deviceFlipDesktop,
-            targetBack,
-            setDesktopSide,
-            flipTlDesktopRef,
-            false,
-            () => syncCallouts(step, false),
-          );
-        } else {
-          syncCallouts(step, false);
-        }
-      };
-
-      for (let i = 0; i < CALLOUT_COUNT; i += 1) {
-        resetCalloutLayers(i);
-      }
-
-      const mm = gsap.matchMedia();
 
       mm.add(
         "(min-width: 1024px) and (prefers-reduced-motion: reduce)",
-        () => {
-          stepRef.current = 0;
-          calloutShownRef.current = Array.from(
-            { length: CALLOUT_COUNT },
-            () => false,
-          );
-          gsap.set(deviceFlipDesktop, { scaleX: 1 });
-          setDesktopSide("front");
-
-          const trigger = ScrollTrigger.create({
-            trigger: scrollWrap,
-            start: "top top",
-            end: "bottom bottom",
-            onUpdate: (self) => {
-              applyDesktopStep(progressToStep(self.progress), true);
-            },
-          });
-
-          return () => trigger.kill();
-        },
+        () => setupDesktopScroll(true),
       );
 
       mm.add(
         "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
-        () => {
-          stepRef.current = 0;
-          calloutShownRef.current = Array.from(
-            { length: CALLOUT_COUNT },
-            () => false,
-          );
-          gsap.set(deviceFlipDesktop, { scaleX: 1 });
-          setDesktopSide("front");
-
-          const trigger = ScrollTrigger.create({
-            trigger: scrollWrap,
-            start: "top top",
-            end: "bottom bottom",
-            onUpdate: (self) => {
-              applyDesktopStep(progressToStep(self.progress), false);
-            },
-          });
-
-          return () => {
-            trigger.kill();
-            killDesktopMotion();
-          };
-        },
+        () => setupDesktopScroll(false),
       );
 
       mm.add(
@@ -675,7 +609,7 @@ export function Hardware() {
       });
 
       return () => {
-        killDesktopMotion();
+        cleanupDesktopScroll();
         flipTlMobileRef.current?.kill();
         mm.revert();
         ScrollTrigger.getAll().forEach((st) => {
