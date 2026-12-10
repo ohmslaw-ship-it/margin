@@ -11,7 +11,7 @@ const LINES = [
   "No browser.",
   "No feed.",
   "No app store.",
-  "No notifications you didn't ask for.",
+  "No notifications you didn\u2019t ask for.",
 ] as const;
 
 const BODY_COPY =
@@ -73,7 +73,7 @@ export function WhatItDoesntDo() {
           id="without-heading"
           className="absolute size-px overflow-hidden whitespace-nowrap border-0 p-0 clip-path-[inset(50%)] [-webkit-clip-path:inset(50%)]"
         >
-          What Margin doesn&apos;t do
+          What Margin doesn’t do
         </h2>
 
         <ul
@@ -90,7 +90,7 @@ export function WhatItDoesntDo() {
           ))}
         </ul>
 
-        <p className="mt-12 max-w-[36ch] font-[family-name:var(--font-sans)] text-lg font-normal leading-[1.55] text-[#f4f3ef]/62 lg:col-span-4 lg:mt-0 lg:text-xl">
+        <p className="mt-12 max-w-[34ch] text-pretty font-[family-name:var(--font-sans)] text-[18px] font-normal leading-[1.5] text-[#f4f3ef]/72 lg:col-span-4 lg:mt-0 lg:text-[24px]">
           {BODY_COPY}
         </p>
       </div>
