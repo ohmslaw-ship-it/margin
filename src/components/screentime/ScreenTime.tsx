@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -21,7 +21,13 @@ function computeStats(c: number) {
   return { saved, days, books };
 }
 
-const AnswerContent = memo(function AnswerContent({ c }: { c: number }) {
+const AnswerContent = memo(function AnswerContent({
+  c,
+  forMeasure = false,
+}: {
+  c: number;
+  forMeasure?: boolean;
+}) {
   const { saved, days, books } = computeStats(c);
   const savedFormatted = saved.toLocaleString("en-US");
 
@@ -33,7 +39,9 @@ const AnswerContent = memo(function AnswerContent({ c }: { c: number }) {
       <p className="mt-5 font-[family-name:var(--font-sans)] text-[20px] font-normal leading-normal text-[#111] lg:text-[26px]">
         hours back every year.
       </p>
-      <p className="mt-8 max-w-[34ch] font-[family-name:var(--font-sans)] text-[18px] font-normal leading-normal text-[#111]/72 lg:text-[22px]">
+      <p
+        className={`mt-8 font-[family-name:var(--font-sans)] text-[18px] font-normal leading-normal text-[#111]/72 lg:text-[22px]${forMeasure ? "" : " max-w-[34ch]"}`}
+      >
         That&rsquo;s {days.toLocaleString("en-US")} full days. Or about{" "}
         {books.toLocaleString("en-US")} books.
       </p>
@@ -53,83 +61,67 @@ export function ScreenTime() {
   const paperRef = useRef<HTMLDivElement>(null);
   const refreshTlRef = useRef<gsap.core.Timeline | null>(null);
   const hRef = useRef(4);
-  const cRef = useRef(4);
+  const lastReleasedRef = useRef(4);
   const reducedMotionRef = useRef(false);
 
   const [h, setH] = useState(4);
   const [c, setC] = useState(4);
-
-  useEffect(() => {
-    cRef.current = c;
-  }, [c]);
 
   const resetRefreshLayers = useCallback(() => {
     gsap.set([ditherRef.current, paperRef.current], { opacity: 0 });
     gsap.set(contentRef.current, { clipPath: CLIP_VISIBLE });
   }, []);
 
-  const playEinkRefresh = useCallback(
-    (onSwap: () => void) => {
-      const dither = ditherRef.current;
-      const paper = paperRef.current;
-      const content = contentRef.current;
+  const playEinkRefresh = useCallback(() => {
+    const dither = ditherRef.current;
+    const paper = paperRef.current;
+    const content = contentRef.current;
 
-      if (!dither || !paper || !content) {
-        onSwap();
-        return;
-      }
+    if (!dither || !paper || !content) return;
 
-      refreshTlRef.current?.kill();
-      refreshTlRef.current = null;
-      resetRefreshLayers();
+    refreshTlRef.current?.kill();
+    refreshTlRef.current = null;
+    resetRefreshLayers();
 
-      gsap.set(content, { clipPath: CLIP_HIDDEN });
+    gsap.set(content, { clipPath: CLIP_HIDDEN });
 
-      const tl = gsap.timeline({
-        onComplete: () => {
-          refreshTlRef.current = null;
-        },
-      });
-      refreshTlRef.current = tl;
-
-      tl.set(dither, { opacity: 1 })
-        .to({}, { duration: 0.08 })
-        .set(dither, { opacity: 0 })
-        .set(paper, { opacity: 1 })
-        .call(onSwap)
-        .to({}, { duration: 0.06 })
-        .set(paper, { opacity: 0 })
-        .fromTo(
-          content,
-          { clipPath: CLIP_HIDDEN },
-          {
-            clipPath: CLIP_VISIBLE,
-            duration: 0.3,
-            ease: "steps(8)",
-          },
-        );
-    },
-    [resetRefreshLayers],
-  );
-
-  const commit = useCallback(() => {
-    const next = hRef.current;
-    if (next === cRef.current) return;
-
-    if (reducedMotionRef.current) {
-      setC(next);
-      return;
-    }
-
-    playEinkRefresh(() => {
-      setC(next);
+    const tl = gsap.timeline({
+      onComplete: () => {
+        refreshTlRef.current = null;
+      },
     });
+    refreshTlRef.current = tl;
+
+    tl.set(dither, { opacity: 1 })
+      .to({}, { duration: 0.08 })
+      .set(dither, { opacity: 0 })
+      .set(paper, { opacity: 1 })
+      .to({}, { duration: 0.06 })
+      .set(paper, { opacity: 0 })
+      .fromTo(
+        content,
+        { clipPath: CLIP_HIDDEN },
+        {
+          clipPath: CLIP_VISIBLE,
+          duration: 0.3,
+          ease: "steps(8)",
+        },
+      );
+  }, [resetRefreshLayers]);
+
+  const onRelease = useCallback(() => {
+    const next = hRef.current;
+    if (next === lastReleasedRef.current) return;
+    lastReleasedRef.current = next;
+    if (reducedMotionRef.current) return;
+    playEinkRefresh();
   }, [playEinkRefresh]);
 
   const onSliderInput = useCallback((e: React.FormEvent<HTMLInputElement>) => {
     const value = Number(e.currentTarget.value);
     hRef.current = value;
     setH(value);
+    setC(value);
   }, []);
 
   useGSAP(
@@ -237,9 +229,9 @@ export function ScreenTime() {
 
       <div
         ref={innerRef}
-        className="mx-auto w-full max-w-[1360px] px-[5vw] py-[18svh] lg:grid lg:grid-cols-12 lg:items-end lg:gap-x-[4vw]"
+        className="mx-auto w-full max-w-[1360px] px-[5vw] py-[18svh] lg:flex lg:items-end lg:justify-center lg:gap-x-[8vw]"
       >
-        <div className="lg:col-span-5">
+        <div className="w-full shrink-0 lg:w-[clamp(320px,28vw,460px)]">
           <h2
             id="screentime-heading"
             className="max-w-[14ch] text-balance font-[family-name:var(--font-display)] text-[clamp(36px,4.4vw,72px)] font-normal leading-[1.05] tracking-[-0.02em] text-[#111]"
@@ -262,11 +254,11 @@ export function ScreenTime() {
             aria-label="Daily phone time in hours"
             aria-valuetext={formatHourLabel(h)}
             onInput={onSliderInput}
-            onPointerUp={commit}
-            onPointerCancel={commit}
-            onTouchEnd={commit}
-            onKeyUp={commit}
-            onBlur={commit}
+            onPointerUp={onRelease}
+            onPointerCancel={onRelease}
+            onTouchEnd={onRelease}
+            onKeyUp={onRelease}
+            onBlur={onRelease}
           />
 
           <div
@@ -288,12 +280,12 @@ export function ScreenTime() {
         </div>
 
         <div
-          className="mt-16 min-w-0 lg:col-span-7 lg:mt-0"
+          className="mt-16 min-w-0 shrink-0 text-left lg:mt-0"
           aria-live="polite"
         >
-          <div className="relative grid">
+          <div className="relative grid w-max max-w-full">
             <div className="invisible col-start-1 row-start-1" aria-hidden>
-              <AnswerContent c={MEASURE_C} />
+              <AnswerContent c={MEASURE_C} forMeasure />
             </div>
 
             <div ref={contentRef} className="col-start-1 row-start-1">
