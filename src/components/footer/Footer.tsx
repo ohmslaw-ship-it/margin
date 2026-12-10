@@ -39,7 +39,7 @@ export function Footer() {
   const timeDitherRef = useRef<HTMLDivElement>(null);
   const timePaperRef = useRef<HTMLDivElement>(null);
   const h2Ref = useRef<HTMLHeadingElement>(null);
-  const h2DitherRef = useRef<HTMLDivElement>(null);
+  const h2GhostRef = useRef<HTMLParagraphElement>(null);
   const bottomRowRef = useRef<HTMLDivElement>(null);
 
   const startRef = useRef(0);
@@ -135,25 +135,27 @@ export function Footer() {
     () => {
       const footer = footerRef.current;
       const h2 = h2Ref.current;
-      const h2Dither = h2DitherRef.current;
+      const h2Ghost = h2GhostRef.current;
       const timeLine = timeLineRef.current;
       const bottomRow = bottomRowRef.current;
-      if (!footer || !h2 || !h2Dither || !timeLine || !bottomRow) return;
+      if (!footer || !h2 || !h2Ghost || !timeLine || !bottomRow) return;
 
       const mm = gsap.matchMedia();
 
       mm.add("(prefers-reduced-motion: reduce)", () => {
         reducedMotionRef.current = true;
-        gsap.set(h2, { clipPath: CLIP_VISIBLE });
-        gsap.set(h2Dither, { opacity: 0 });
-        gsap.set([timeLine, bottomRow], { opacity: 1 });
+        gsap.set(h2, { opacity: 1 });
+        gsap.set(h2Ghost, { opacity: 0 });
+        gsap.set(timeLine, { opacity: 0.7 });
+        gsap.set(bottomRow, { opacity: 1 });
       });
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         reducedMotionRef.current = false;
-        gsap.set(h2, { clipPath: CLIP_HIDDEN });
-        gsap.set(h2Dither, { opacity: 0 });
-        gsap.set([timeLine, bottomRow], { opacity: 0 });
+        gsap.set(h2, { opacity: 0 });
+        gsap.set(h2Ghost, { opacity: 0 });
+        gsap.set(timeLine, { opacity: 0 });
+        gsap.set(bottomRow, { opacity: 0 });
 
         const tl = gsap.timeline({
           scrollTrigger: {
@@ -163,26 +165,20 @@ export function Footer() {
           },
         });
 
-        tl.set(h2Dither, { opacity: 1 })
-          .to({}, { duration: 0.08 })
-          .set(h2Dither, { opacity: 0 })
-          .fromTo(
-            h2,
-            { clipPath: CLIP_HIDDEN },
-            {
-              clipPath: CLIP_VISIBLE,
-              duration: 0.45,
-              ease: "steps(10)",
-            },
+        tl.set(h2Ghost, { opacity: 1 })
+          .to({}, { duration: 0.12 })
+          .set(h2Ghost, { opacity: 0 })
+          .to({}, { duration: 0.07 })
+          .set(h2, { opacity: 1 })
+          .to(
+            timeLine,
+            { opacity: 0.7, duration: 0.5, ease: "power2.out" },
+            "+=0.25",
           )
           .to(
-            [timeLine, bottomRow],
-            {
-              opacity: 1,
-              duration: 0.5,
-              ease: "power2.out",
-            },
-            0.2,
+            bottomRow,
+            { opacity: 1, duration: 0.5, ease: "power2.out" },
+            "<",
           );
 
         return () => {
@@ -207,7 +203,7 @@ export function Footer() {
     >
       <div
         ref={timeLineRef}
-        className="font-[family-name:var(--font-screen)] text-[clamp(16px,1.3vw,20px)] tabular-nums opacity-70"
+        className="font-[family-name:var(--font-screen)] text-[clamp(16px,1.3vw,20px)] tabular-nums"
       >
         <span className="relative inline-block">
           <span ref={timeTextRef}>
@@ -227,19 +223,27 @@ export function Footer() {
         </span>
       </div>
 
-      <div className="relative mt-8">
+      <div className="relative mt-8 max-w-[14ch]">
         <h2
           ref={h2Ref}
-          className="max-w-[14ch] pb-[0.14em] text-balance font-[family-name:var(--font-display)] text-[clamp(56px,9vw,168px)] font-normal leading-[0.95] tracking-[-0.03em]"
+          className="pb-[0.14em] text-balance font-[family-name:var(--font-display)] text-[clamp(56px,9vw,168px)] font-normal leading-[0.95] tracking-[-0.03em]"
         >
           That&rsquo;s enough screen for today.
         </h2>
-        <div
-          ref={h2DitherRef}
-          className="pointer-events-none absolute inset-0 opacity-0"
-          style={DITHER_STYLE}
+        <p
+          ref={h2GhostRef}
           aria-hidden
-        />
+          className="pointer-events-none absolute inset-0 pb-[0.14em] text-balance font-[family-name:var(--font-display)] text-[clamp(56px,9vw,168px)] font-normal leading-[0.95] tracking-[-0.03em] text-transparent opacity-0"
+          style={{
+            backgroundImage:
+              "repeating-conic-gradient(#8a8883 0 25%, transparent 0 50%)",
+            backgroundSize: "3px 3px",
+            WebkitBackgroundClip: "text",
+            backgroundClip: "text",
+          }}
+        >
+          That&rsquo;s enough screen for today.
+        </p>
       </div>
 
       <div
