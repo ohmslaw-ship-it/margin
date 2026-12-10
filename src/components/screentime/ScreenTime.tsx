@@ -26,20 +26,23 @@ const AnswerContent = memo(function AnswerContent({ c }: { c: number }) {
   const savedFormatted = saved.toLocaleString("en-US");
 
   return (
-  <>
-    <p className="font-[family-name:var(--font-display)] text-[clamp(72px,11vw,200px)] font-normal leading-[0.95] tracking-[-0.03em] text-[#111] tabular-nums">
-      {savedFormatted} hours
-    </p>
-    <p className="mt-4 font-[family-name:var(--font-sans)] text-[20px] font-normal leading-normal text-[#111] lg:text-[24px]">
-      back every year.
-    </p>
-    <p className="mt-8 max-w-[34ch] font-[family-name:var(--font-sans)] text-[18px] font-normal leading-normal text-[#111]/72 lg:text-[22px]">
-      That&rsquo;s {days.toLocaleString("en-US")} full days. Or about{" "}
-      {books.toLocaleString("en-US")} books.
-    </p>
-  </>
+    <>
+      <p className="whitespace-nowrap font-[family-name:var(--font-display)] text-[clamp(112px,14vw,240px)] font-normal leading-[0.9] tracking-[-0.03em] text-[#111] tabular-nums">
+        {savedFormatted}
+      </p>
+      <p className="mt-5 font-[family-name:var(--font-sans)] text-[20px] font-normal leading-normal text-[#111] lg:text-[26px]">
+        hours back every year.
+      </p>
+      <p className="mt-8 max-w-[34ch] font-[family-name:var(--font-sans)] text-[18px] font-normal leading-normal text-[#111]/72 lg:text-[22px]">
+        That&rsquo;s {days.toLocaleString("en-US")} full days. Or about{" "}
+        {books.toLocaleString("en-US")} books.
+      </p>
+    </>
   );
 });
+
+/** Widest saved figure (9h/day) — sizes the answer stack so the layout never jumps. */
+const MEASURE_C = 9;
 
 export function ScreenTime() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -184,7 +187,6 @@ export function ScreenTime() {
           -webkit-appearance: none;
           appearance: none;
           width: 100%;
-          max-width: 420px;
           height: 28px;
           background: transparent;
           cursor: grab;
@@ -260,13 +262,26 @@ export function ScreenTime() {
             aria-label="Daily phone time in hours"
             aria-valuetext={formatHourLabel(h)}
             onInput={onSliderInput}
-            onChange={commit}
             onPointerUp={commit}
+            onPointerCancel={commit}
             onTouchEnd={commit}
             onKeyUp={commit}
+            onBlur={commit}
           />
 
-          <div className="mt-3 flex max-w-[420px] justify-between font-[family-name:var(--font-sans)] text-[14px] text-[#111]/50">
+          <div
+            className="mt-2 flex justify-between px-[9px]"
+            aria-hidden
+          >
+            {Array.from({ length: 9 }, (_, i) => (
+              <span
+                key={i}
+                className="h-[6px] w-px shrink-0 bg-[#111]/35"
+              />
+            ))}
+          </div>
+
+          <div className="mt-3 flex w-full justify-between font-[family-name:var(--font-sans)] text-[14px] text-[#111]/50">
             <span>1h</span>
             <span>9h</span>
           </div>
@@ -276,8 +291,12 @@ export function ScreenTime() {
           className="mt-16 min-w-0 lg:col-span-7 lg:mt-0"
           aria-live="polite"
         >
-          <div className="relative">
-            <div ref={contentRef}>
+          <div className="relative grid">
+            <div className="invisible col-start-1 row-start-1" aria-hidden>
+              <AnswerContent c={MEASURE_C} />
+            </div>
+
+            <div ref={contentRef} className="col-start-1 row-start-1">
               <AnswerContent c={c} />
             </div>
 
