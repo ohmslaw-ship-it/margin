@@ -182,8 +182,25 @@ export function Hero() {
   return (
     <section
       ref={sectionRef}
-      className="hero-intro relative min-h-svh bg-[#f4f3ef] pb-14"
+      className="hero-intro relative min-h-svh overflow-hidden pb-14"
+      style={{ background: "var(--hero-section-bg)" }}
     >
+      <style>{`
+        .hero-intro {
+          --hero-section-bg:
+            radial-gradient(ellipse 75% 65% at 30% 0%, rgba(255, 250, 240, 0.7) 0%, rgba(255, 250, 240, 0) 70%),
+            #f4f3ef;
+        }
+        @media (min-width: 1024px) {
+          .hero-intro {
+            --hero-section-bg:
+              radial-gradient(ellipse 75% 65% at 16% 6%, rgba(255, 250, 240, 0.95) 0%, rgba(255, 250, 240, 0) 70%),
+              radial-gradient(ellipse 60% 55% at 100% 100%, rgba(17, 17, 17, 0.04) 0%, rgba(17, 17, 17, 0) 70%),
+              #f4f3ef;
+          }
+        }
+      `}</style>
+
       <noscript>
         <style>{`
           .hero-line { transform: none !important; }
@@ -222,18 +239,18 @@ export function Hero() {
       >
         <div ref={textBlockRef}>
           <h1
-            className="font-[family-name:var(--font-display)] text-[clamp(42px,11vw,64px)] font-normal text-[#111] lg:text-[clamp(44px,5.2vw,80px)]"
+            className="text-center font-[family-name:var(--font-display)] text-[clamp(52px,15vw,84px)] font-normal text-[#111] lg:text-[clamp(72px,9.5vw,168px)]"
             style={{
-              lineHeight: 0.94,
-              letterSpacing: "-0.02em",
+              lineHeight: 0.9,
+              letterSpacing: "-0.035em",
             }}
           >
-            <span className="hero-line-mask block overflow-hidden">
+            <span className="hero-line-mask block overflow-hidden pb-[0.08em]">
               <span ref={line1Ref} className="hero-line block">
                 Your life,
               </span>
             </span>
-            <span className="hero-line-mask block overflow-hidden">
+            <span className="hero-line-mask block overflow-hidden pb-[0.08em]">
               <span ref={line2Ref} className="hero-line block">
                 in the <em className="italic">margins.</em>
               </span>
@@ -242,31 +259,28 @@ export function Hero() {
 
           <p
             ref={sublineRef}
-            className="hero-sub mx-auto mt-[18px] max-w-[32ch] font-[family-name:var(--font-sans)] text-[18px] leading-normal text-[#111] opacity-70"
+            className="hero-sub mx-auto mt-[18px] max-w-[32ch] font-[family-name:var(--font-sans)] text-[17px] leading-normal text-[#111] opacity-70 lg:absolute lg:left-[clamp(20px,5vw,80px)] lg:top-[60svh] lg:mt-0 lg:max-w-[16ch] lg:text-left lg:text-[20px] lg:leading-[1.35] min-[1281px]:top-[64svh] min-[1281px]:max-w-[18ch]"
           >
             A phone designed to be put down.
           </p>
 
           <div
             ref={ctaRowRef}
-            className="hero-cta mt-[22px] flex flex-wrap items-center justify-center gap-5"
+            className="hero-cta mt-[22px] flex justify-center lg:absolute lg:right-[clamp(20px,5vw,80px)] lg:top-[60svh] lg:mt-0 min-[1281px]:top-[64svh]"
           >
             <Link
               href="#preorder"
               className="font-[family-name:var(--font-sans)] rounded-full bg-[#111] px-[26px] py-[14px] text-[15px] text-[#f4f3ef] transition-[background-color,transform] duration-200 hover:-translate-y-px hover:bg-black"
             >
-              Pre-order · $349
+              Pre-order · $449
             </Link>
-            <span className="font-[family-name:var(--font-sans)] text-sm text-[#111] opacity-[0.55]">
-              Ships spring 2027
-            </span>
           </div>
         </div>
 
         <div className="relative left-1/2 w-screen -translate-x-1/2 overflow-x-clip">
           <div
             ref={phoneRef}
-            className="hero-phone pointer-events-none [--hero-phone-w:min(146vw,82vh)] lg:[--hero-phone-w:min(62vw,84vh,900px)] w-[var(--hero-phone-w)] ml-[calc((100%-var(--hero-phone-w))/2)] mt-[calc(24px-var(--hero-phone-w)*177/864)] lg:mt-[calc(28px-var(--hero-phone-w)*177/864)]"
+            className="hero-phone pointer-events-none [--hero-phone-w:min(146vw,82vh)] lg:[--hero-phone-w:min(62vw,84vh,900px)] w-[var(--hero-phone-w)] ml-[calc((100%-var(--hero-phone-w))/2)] mt-[calc(32px-var(--hero-phone-w)*177/864)] lg:mt-[calc(28px-var(--hero-phone-w)*177/864)]"
           >
             <MarginDevice
               finish="white"
