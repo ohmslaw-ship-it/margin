@@ -1,8 +1,7 @@
-import { readFile } from "fs/promises";
-import path from "path";
 import { ImageResponse } from "next/og";
 import { loadGoogleFont } from "./_og/fonts";
 
+export const runtime = "nodejs";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const alt = "Margin One — a phone designed to be put down";
@@ -14,9 +13,11 @@ export default async function Image() {
   const instrumentText = `${title}${subtitle}`;
   const fontData = await loadGoogleFont("Instrument Serif", instrumentText);
 
-  const pngPath = path.join(process.cwd(), "public/device/margin-front-white.png");
-  const pngBuffer = await readFile(pngPath);
-  const pngSrc = `data:image/png;base64,${pngBuffer.toString("base64")}`;
+  const pngSrc = await fetch(
+    new URL("/device/margin-front-white.png", "https://margin-rho-virid.vercel.app"),
+  )
+    .then((r) => r.arrayBuffer())
+    .then((b) => `data:image/png;base64,${Buffer.from(b).toString("base64")}`);
 
   return new ImageResponse(
     (
@@ -62,6 +63,7 @@ export default async function Image() {
         </div>
         <div
           style={{
+            display: "flex",
             alignSelf: "flex-start",
             marginTop: 15,
           }}
