@@ -111,7 +111,7 @@ export function OsDemo() {
         flashTweenRef.current = gsap
           .timeline()
           .set(flashDither, { opacity: 1 })
-          .to({}, { duration: 0.12 })
+          .to({}, { duration: 0.08 })
           .set(flashDither, { opacity: 0 })
           .set(flashPaper, { opacity: 1 })
           .add(() => {
@@ -124,12 +124,12 @@ export function OsDemo() {
             });
             setActiveStep(index);
           })
-          .to({}, { duration: 0.08 })
+          .to({}, { duration: 0.06 })
           .set(flashPaper, { opacity: 0 })
           .to(targetScreen, {
             clipPath: CLIP_VISIBLE,
-            duration: 0.42,
-            ease: "steps(10)",
+            duration: 0.3,
+            ease: "steps(8)",
           });
       };
 
@@ -231,9 +231,10 @@ export function OsDemo() {
             scrub: 0.6,
           },
           onUpdate: () => {
-            const progress = tl.progress();
-            syncIndexFromProgress(progress);
+            const scrollProgress = tl.scrollTrigger?.progress ?? tl.progress();
+            syncIndexFromProgress(scrollProgress);
 
+            const progress = tl.progress();
             const p = progress * 4;
 
             let shown = 0;
