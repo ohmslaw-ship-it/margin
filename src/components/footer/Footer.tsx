@@ -34,7 +34,7 @@ const linkClassName =
 
 export function Footer() {
   const footerRef = useRef<HTMLElement>(null);
-  const timeLineRef = useRef<HTMLParagraphElement>(null);
+  const timeLineRef = useRef<HTMLDivElement>(null);
   const timeTextRef = useRef<HTMLSpanElement>(null);
   const timeDitherRef = useRef<HTMLDivElement>(null);
   const timePaperRef = useRef<HTMLDivElement>(null);
@@ -205,7 +205,7 @@ export function Footer() {
       ref={footerRef}
       className="overflow-x-clip bg-[#111] px-[5vw] pb-10 pt-[18svh] text-[#f4f3ef]"
     >
-      <p
+      <div
         ref={timeLineRef}
         className="font-[family-name:var(--font-screen)] text-[clamp(16px,1.3vw,20px)] tabular-nums opacity-70"
       >
@@ -225,12 +225,12 @@ export function Footer() {
             aria-hidden
           />
         </span>
-      </p>
+      </div>
 
       <div className="relative mt-8">
         <h2
           ref={h2Ref}
-          className="max-w-[14ch] text-balance font-[family-name:var(--font-display)] text-[clamp(56px,9vw,168px)] font-normal leading-[0.95] tracking-[-0.03em]"
+          className="max-w-[14ch] pb-[0.14em] text-balance font-[family-name:var(--font-display)] text-[clamp(56px,9vw,168px)] font-normal leading-[0.95] tracking-[-0.03em]"
         >
           That&rsquo;s enough screen for today.
         </h2>

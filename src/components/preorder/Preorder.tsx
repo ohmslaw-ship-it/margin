@@ -305,7 +305,7 @@ export function Preorder() {
             Ships March 2027. One price, no subscription.
           </p>
 
-          <div className="mt-10 grid [&>*]:col-start-1 [&>*]:row-start-1">
+          <div className="mt-10 grid grid-cols-[minmax(0,1fr)] [&>*]:col-start-1 [&>*]:row-start-1">
             <div className={actionOpacity(stage === "idle")}>
               <button
                 type="button"
