@@ -196,43 +196,31 @@ function MapsScreen() {
             </p>
           </div>
         </div>
-        <div className="relative mt-[4cqh] min-h-0 flex-1 pb-[6cqh]">
+        <div className="relative mt-[4cqh] min-h-0 flex-1 overflow-hidden pb-[6cqh]">
           <svg
             className="h-full w-full"
             viewBox="0 0 100 120"
-            preserveAspectRatio="xMidYMid meet"
+            preserveAspectRatio="xMidYMid slice"
             aria-hidden
           >
-            <line
-              x1="56"
-              y1="124"
-              x2="56"
-              y2="-4"
-              stroke="#111"
-              strokeOpacity="0.12"
-              strokeWidth="12"
+            <path
+              d="M56 220 V38 H-80 M56 38 V-80"
+              fill="none"
+              stroke="#d8d6d0"
+              strokeWidth={14}
               strokeLinecap="butt"
-            />
-            <line
-              x1="56"
-              y1="38"
-              x2="-4"
-              y2="38"
-              stroke="#111"
-              strokeOpacity="0.12"
-              strokeWidth="12"
-              strokeLinecap="butt"
+              strokeLinejoin="miter"
             />
             <path
-              d="M56 120 V38 H-4"
+              d="M56 220 V38 H-80"
               fill="none"
               stroke="#111"
-              strokeWidth="2.6"
+              strokeWidth={3}
               strokeLinejoin="round"
             />
             <text
-              x="6"
-              y="29"
+              x="4"
+              y="27"
               fill="#111"
               style={{
                 fontFamily: "var(--font-screen)",
@@ -344,9 +332,13 @@ export function OsScreens() {
       <MapsScreen />
       <MusicScreen />
       <div
-        data-os="flash-ink"
+        data-os="flash-dither"
         className="pointer-events-none absolute inset-0 z-10 opacity-0"
-        style={{ backgroundColor: "#161616" }}
+        style={{
+          backgroundImage:
+            "repeating-conic-gradient(#9a9893 0 25%, transparent 0 50%)",
+          backgroundSize: "3px 3px",
+        }}
         aria-hidden
       />
       <div

@@ -50,7 +50,9 @@ export function OsDemo() {
   const bodyInnerRef = useRef<HTMLParagraphElement>(null);
   const stepIndexRef = useRef(0);
   const flashTweenRef = useRef<gsap.core.Timeline | null>(null);
-  const switchToRef = useRef<(index: number) => void>(() => {});
+  const switchToRef = useRef<(index: number, prevIndex: number) => void>(
+    () => {},
+  );
   const [activeStep, setActiveStep] = useState(0);
   const skipCaptionMotion = useRef(true);
 
@@ -63,49 +65,83 @@ export function OsDemo() {
 
       const q = gsap.utils.selector(section);
       const screens = SCREEN_IDS.map((id) => q(`[data-os-screen="${id}"]`));
-      const flashInk = q('[data-os="flash-ink"]')[0];
+      const flashDither = q('[data-os="flash-dither"]')[0];
       const flashPaper = q('[data-os="flash-paper"]')[0];
+
+      const CLIP_VISIBLE = "inset(0 0 0% 0)";
+      const CLIP_HIDDEN = "inset(0 0 100% 0)";
 
       const showScreen = (index: number) => {
         screens.forEach((el, i) => {
-          gsap.set(el, { opacity: i === index ? 1 : 0 });
+          gsap.set(el, {
+            clipPath: CLIP_VISIBLE,
+            opacity: i === index ? 1 : 0,
+          });
         });
       };
 
-      const switchTo = (index: number, withFlash: boolean) => {
+      const switchTo = (
+        index: number,
+        withFlash: boolean,
+        prevIndex: number,
+      ) => {
         flashTweenRef.current?.kill();
 
-        const applyScreen = () => {
+        screens.forEach((el, i) => {
+          gsap.set(el, {
+            clipPath: CLIP_VISIBLE,
+            opacity: i === prevIndex ? 1 : 0,
+          });
+        });
+        if (flashDither) gsap.set(flashDither, { opacity: 0 });
+        if (flashPaper) gsap.set(flashPaper, { opacity: 0 });
+
+        if (!withFlash || !flashDither || !flashPaper) {
           showScreen(index);
           setActiveStep(index);
-        };
+          return;
+        }
 
-        if (!withFlash || !flashInk || !flashPaper) {
-          applyScreen();
+        const targetScreen = screens[index];
+        if (!targetScreen) {
+          setActiveStep(index);
           return;
         }
 
         flashTweenRef.current = gsap
           .timeline()
-          .set(flashInk, { opacity: 1 })
-          .to({}, { duration: 0.07 })
-          .set(flashInk, { opacity: 0 })
+          .set(flashDither, { opacity: 1 })
+          .to({}, { duration: 0.12 })
+          .set(flashDither, { opacity: 0 })
           .set(flashPaper, { opacity: 1 })
           .add(() => {
-            showScreen(index);
+            screens.forEach((el) => {
+              gsap.set(el, { opacity: 0 });
+            });
+            gsap.set(targetScreen, {
+              opacity: 1,
+              clipPath: CLIP_HIDDEN,
+            });
             setActiveStep(index);
           })
-          .to({}, { duration: 0.07 })
-          .set(flashPaper, { opacity: 0 });
+          .to({}, { duration: 0.08 })
+          .set(flashPaper, { opacity: 0 })
+          .to(targetScreen, {
+            clipPath: CLIP_VISIBLE,
+            duration: 0.42,
+            ease: "steps(10)",
+          });
       };
 
-      switchToRef.current = (index: number) => switchTo(index, true);
+      switchToRef.current = (index: number, prevIndex: number) =>
+        switchTo(index, true, prevIndex);
 
       const syncIndexFromProgress = (progress: number) => {
         const index = Math.min(3, Math.floor(progress * 4));
         if (index !== stepIndexRef.current) {
+          const prevIndex = stepIndexRef.current;
           stepIndexRef.current = index;
-          switchToRef.current(index);
+          switchToRef.current(index, prevIndex);
         }
       };
 
@@ -312,6 +348,10 @@ export function OsDemo() {
 
       return () => {
         flashTweenRef.current?.kill();
+        flashTweenRef.current = null;
+        screens.forEach((el) => {
+          gsap.set(el, { clearProps: "clipPath" });
+        });
         mm.revert();
       };
     },
