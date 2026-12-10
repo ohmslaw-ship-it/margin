@@ -1,6 +1,7 @@
 import { Hero } from "@/components/hero/Hero";
 import { Lifestyle } from "@/components/lifestyle/Lifestyle";
 import { OsDemo } from "@/components/os/OsDemo";
+import { WhatItDoesntDo } from "@/components/without/WhatItDoesntDo";
 
 export default function Home() {
   return (
@@ -8,6 +9,7 @@ export default function Home() {
       <Hero />
       <Lifestyle />
       <OsDemo />
+      <WhatItDoesntDo />
     </main>
   );
 }
