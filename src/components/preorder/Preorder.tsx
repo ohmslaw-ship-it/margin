@@ -289,7 +289,7 @@ export function Preorder() {
                     aria-hidden
                   />
                   <span
-                    className={`font-[family-name:var(--font-sans)] text-[18px] transition-opacity hover:opacity-100 ${selected ? "underline decoration-1 underline-offset-[6px] opacity-100" : "opacity-[0.55]"}`}
+                    className={`font-[family-name:var(--font-sans)] text-[18px] transition-opacity hover:opacity-100 ${selected ? "opacity-100" : "opacity-[0.55]"}`}
                   >
                     {option.label}
                   </span>
