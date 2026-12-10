@@ -58,7 +58,7 @@ export function Hero() {
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         screenHandleRef.current?.prepareBlank();
 
-        gsap.set([line1Ref.current, line2Ref.current], { y: "110%" });
+        gsap.set([line1Ref.current, line2Ref.current], { y: "160%" });
         gsap.set(sublineRef.current, { opacity: 0, y: 8 });
         gsap.set(ctaRowRef.current, { opacity: 0, y: 8 });
         gsap.set(phoneRef.current, { y: 0 });
@@ -79,7 +79,7 @@ export function Hero() {
 
           master.fromTo(
             line1Ref.current,
-            { y: "110%" },
+            { y: "160%" },
             {
               y: "0%",
               duration: 0.85,
@@ -90,7 +90,7 @@ export function Hero() {
 
           master.fromTo(
             line2Ref.current,
-            { y: "110%" },
+            { y: "160%" },
             {
               y: "0%",
               duration: 0.85,
@@ -245,12 +245,12 @@ export function Hero() {
               letterSpacing: "-0.035em",
             }}
           >
-            <span className="hero-line-mask block overflow-hidden pb-[0.08em]">
+            <span className="hero-line-mask block overflow-hidden">
               <span ref={line1Ref} className="hero-line block">
                 Your life,
               </span>
             </span>
-            <span className="hero-line-mask block overflow-hidden pb-[0.08em]">
+            <span className="hero-line-mask block overflow-hidden">
               <span ref={line2Ref} className="hero-line block">
                 in the <em className="italic">margins.</em>
               </span>
