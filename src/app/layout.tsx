@@ -31,10 +31,29 @@ const ibmPlexSans = IBM_Plex_Sans({
   subsets: ["latin"],
 });
 
+const title = "Margin One — a phone designed to be put down";
+const description =
+  "A concept launch page by Om Raje for Margin One, an e-ink phone with tools instead of apps.";
+
 export const metadata: Metadata = {
-  title: "Margin One — a phone designed to be put down",
-  description: "Margin One is an e-ink phone with tools, not apps.",
+  metadataBase: new URL("https://margin-rho-virid.vercel.app"),
+  title,
+  description,
+  openGraph: {
+    title,
+    description,
+    url: "/",
+    siteName: "Margin",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+  },
 };
+
+export const viewport = { themeColor: "#f4f3ef" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

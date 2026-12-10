@@ -2,35 +2,47 @@ export const SCREEN_TEXT_SHADOW = "0 0 0.5px rgba(17,17,17,0.6)";
 
 export function LockScreen() {
   return (
-    <div className="relative h-full w-full text-[#161616]">
+    <div className="relative flex h-full w-full flex-col items-center text-center text-[#161616]">
       <div
-        className="flex items-center justify-between px-[6cqw] py-[5cqw] font-[family-name:var(--font-screen)] font-medium tabular-nums"
-        style={{ fontSize: "3.6cqw", textShadow: SCREEN_TEXT_SHADOW }}
+        className="w-full"
+        style={{
+          paddingTop: "10cqh",
+        }}
       >
-        <span>7:12</span>
-        <span>82%</span>
-      </div>
-
-      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
         <p
-          className="font-[family-name:var(--font-screen)] font-normal leading-none"
-          style={{ fontSize: "22cqw", textShadow: SCREEN_TEXT_SHADOW }}
+          className="font-[family-name:var(--font-screen)] font-normal"
+          style={{
+            fontSize: "26cqw",
+            lineHeight: 1,
+            textShadow: SCREEN_TEXT_SHADOW,
+          }}
         >
           7:12
         </p>
         <p
-          className="mt-[2cqh] font-[family-name:var(--font-screen)] font-normal"
-          style={{ fontSize: "4.6cqw", textShadow: SCREEN_TEXT_SHADOW }}
+          className="font-[family-name:var(--font-screen)] font-normal"
+          style={{
+            marginTop: "3cqw",
+            fontSize: "5.2cqw",
+            letterSpacing: "0.02em",
+            opacity: 0.7,
+            textShadow: SCREEN_TEXT_SHADOW,
+          }}
         >
-          Thursday, 10 December
+          Tuesday, 8 December
         </p>
       </div>
 
       <p
-        className="absolute right-0 bottom-[8cqh] left-0 text-center font-[family-name:var(--font-screen)] font-normal opacity-70"
-        style={{ fontSize: "4cqw", textShadow: SCREEN_TEXT_SHADOW }}
+        className="absolute right-0 left-0 font-[family-name:var(--font-screen)] font-normal"
+        style={{
+          bottom: "8cqh",
+          fontSize: "4.6cqw",
+          opacity: 0.75,
+          textShadow: SCREEN_TEXT_SHADOW,
+        }}
       >
-        Put it down.
+        2 messages · 1 call
       </p>
     </div>
   );
