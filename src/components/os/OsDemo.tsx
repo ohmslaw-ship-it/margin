@@ -402,7 +402,7 @@ export function OsDemo() {
       <div className="sticky top-0 h-svh">
         <div className="mx-auto flex h-full max-w-[1360px] flex-col items-center px-[5vw] pt-[7svh] lg:grid lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-[4vw] lg:pt-0">
           <div
-            className="h-[68svh] w-auto max-w-[96vw] justify-self-center lg:h-[110svh] lg:max-w-[58vw]"
+            className="h-[68svh] w-auto max-w-[96vw] justify-self-center lg:h-[78svh] lg:max-w-[58vw]"
             style={{ aspectRatio: "864 / 1152" }}
           >
             <MarginDevice

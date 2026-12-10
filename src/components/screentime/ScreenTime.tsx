@@ -234,7 +234,7 @@ export function ScreenTime() {
         <div className="w-full shrink-0 lg:w-[clamp(320px,28vw,460px)]">
           <h2
             id="screentime-heading"
-            className="max-w-[14ch] text-balance font-[family-name:var(--font-display)] text-[clamp(36px,4.4vw,72px)] font-normal leading-[1.05] tracking-[-0.02em] text-[#111]"
+            className="max-w-[14ch] text-balance font-[family-name:var(--font-display)] text-[clamp(40px,4.6vw,80px)] font-normal leading-[1.05] tracking-[-0.02em] text-[#111]"
           >
             How long are you on your phone each day?
           </h2>
