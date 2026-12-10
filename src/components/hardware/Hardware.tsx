@@ -8,44 +8,93 @@ import { MarginDevice } from "@/components/device/MarginDevice";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const CALLOUTS = [
+const SCREEN_TEXT_SHADOW = "0 0 0.5px rgba(17,17,17,0.6)";
+
+type CalloutDef = {
+  id: string;
+  lines: readonly [string, string];
+  dotLeft: string;
+  dotTop: string;
+  lineLeft: string;
+  lineWidth: string;
+  lineOrigin: "left center" | "right center";
+  textLeft?: string;
+  textRight?: string;
+  textTop: string;
+};
+
+const FRONT_CALLOUTS: CalloutDef[] = [
+  {
+    id: "display",
+    lines: [
+      "4.3-inch e-ink display.",
+      "Reads like paper, even in direct sun.",
+    ],
+    dotLeft: "74.1%",
+    dotTop: "40%",
+    lineLeft: "74.1%",
+    lineWidth: "calc(88% - 74.1%)",
+    lineOrigin: "left center",
+    textLeft: "90%",
+    textTop: "40%",
+  },
+  {
+    id: "front-light",
+    lines: ["Warm front light.", "Easy on your eyes at night."],
+    dotLeft: "25.9%",
+    dotTop: "62%",
+    lineLeft: "12%",
+    lineWidth: "calc(25.9% - 12%)",
+    lineOrigin: "right center",
+    textRight: "90%",
+    textTop: "62%",
+  },
+];
+
+const BACK_CALLOUTS: CalloutDef[] = [
   {
     id: "camera",
-    lines: ["12 MP camera.", "For photos, not posts."],
+    lines: ["12 MP rear camera.", "For photos, not posts."],
     dotLeft: "57.8%",
     dotTop: "27.3%",
     lineLeft: "57.8%",
     lineWidth: "calc(88% - 57.8%)",
-    lineOrigin: "left center" as const,
+    lineOrigin: "left center",
     textLeft: "90%",
-    textRight: undefined,
     textTop: "27.3%",
   },
   {
-    id: "side-button",
-    lines: ["One side button.", "Press for music, hold to call."],
+    id: "buttons",
+    lines: [
+      "Two physical buttons.",
+      "Volume, and one you can set to anything.",
+    ],
     dotLeft: "22.8%",
     dotTop: "33%",
     lineLeft: "12%",
     lineWidth: "calc(22.8% - 12%)",
-    lineOrigin: "right center" as const,
-    textLeft: undefined,
+    lineOrigin: "right center",
     textRight: "90%",
     textTop: "33%",
   },
   {
-    id: "back-panel",
-    lines: ["The back comes off.", "The battery comes out."],
+    id: "battery",
+    lines: [
+      "Replaceable battery.",
+      "Slide the back off and swap it yourself.",
+    ],
     dotLeft: "72.7%",
     dotTop: "67%",
     lineLeft: "72.7%",
     lineWidth: "calc(88% - 72.7%)",
-    lineOrigin: "left center" as const,
+    lineOrigin: "left center",
     textLeft: "90%",
-    textRight: undefined,
     textTop: "67%",
   },
-] as const;
+];
+
+const DESKTOP_CALLOUTS = [...FRONT_CALLOUTS, ...BACK_CALLOUTS];
+const MOBILE_CALLOUTS = DESKTOP_CALLOUTS;
 
 const SPECS = [
   {
@@ -54,7 +103,7 @@ const SPECS = [
   },
   {
     term: "Battery",
-    value: "2,800 mAh, replaceable by you. Up to a week per charge.",
+    value: "2,800 mAh, replaceable. Up to a week per charge.",
   },
   { term: "Storage", value: "128 GB" },
   {
@@ -66,16 +115,136 @@ const SPECS = [
   { term: "Finishes", value: "Paper White, Ink Black" },
 ] as const;
 
+const CALLOUT_COUNT = DESKTOP_CALLOUTS.length;
+
 function progressToStep(progress: number): number {
-  if (progress < 0.1) return 0;
-  if (progress < 0.3) return 1;
-  if (progress < 0.45) return 2;
-  if (progress < 0.6) return 3;
-  return 4;
+  if (progress < 0.06) return 0;
+  if (progress < 0.18) return 1;
+  if (progress < 0.32) return 2;
+  if (progress < 0.44) return 3;
+  if (progress < 0.56) return 4;
+  if (progress < 0.68) return 5;
+  return 6;
 }
 
-function calloutVisibleAtStep(calloutIndex: number, step: number): boolean {
-  return step >= calloutIndex + 2;
+function frontCalloutVisible(calloutIndex: number, step: number): boolean {
+  return step >= calloutIndex + 1 && step < 3;
+}
+
+function backCalloutVisible(backIndex: number, step: number): boolean {
+  return step >= backIndex + 4;
+}
+
+function calloutShouldShow(index: number, step: number): boolean {
+  if (index < 2) return frontCalloutVisible(index, step);
+  return backCalloutVisible(index - 2, step);
+}
+
+function stepIsBack(step: number): boolean {
+  return step >= 3;
+}
+
+function HardwareLockScreen() {
+  return (
+    <div className="relative h-full w-full text-[#161616]">
+      <div
+        className="flex items-center justify-between px-[6cqw] py-[5cqw] font-[family-name:var(--font-screen)] font-medium tabular-nums"
+        style={{ fontSize: "3.6cqw", textShadow: SCREEN_TEXT_SHADOW }}
+      >
+        <span>7:12</span>
+        <span>82%</span>
+      </div>
+
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+        <p
+          className="font-[family-name:var(--font-screen)] font-normal leading-none"
+          style={{ fontSize: "22cqw", textShadow: SCREEN_TEXT_SHADOW }}
+        >
+          7:12
+        </p>
+        <p
+          className="mt-[2cqh] font-[family-name:var(--font-screen)] font-normal"
+          style={{ fontSize: "4.6cqw", textShadow: SCREEN_TEXT_SHADOW }}
+        >
+          Thursday, 10 December
+        </p>
+      </div>
+
+      <p
+        className="absolute right-0 bottom-[8cqh] left-0 text-center font-[family-name:var(--font-screen)] font-normal opacity-70"
+        style={{ fontSize: "4cqw", textShadow: SCREEN_TEXT_SHADOW }}
+      >
+        Put it down.
+      </p>
+    </div>
+  );
+}
+
+function CalloutMark({
+  callout,
+  dotRef,
+  lineRef,
+  textRef,
+}: {
+  callout: CalloutDef;
+  dotRef: (el: HTMLSpanElement | null) => void;
+  lineRef: (el: HTMLSpanElement | null) => void;
+  textRef: (el: HTMLDivElement | null) => void;
+}) {
+  return (
+    <div
+      className="pointer-events-none absolute inset-0 overflow-visible"
+      aria-hidden
+    >
+      <span
+        ref={dotRef}
+        className="absolute z-10 block size-1.5 rounded-full bg-[#111]"
+        style={{
+          left: callout.dotLeft,
+          top: callout.dotTop,
+          transform: "translate(-50%, -50%)",
+          boxShadow: "0 0 0 1.5px #f4f3ef",
+        }}
+      />
+      <span
+        ref={lineRef}
+        className="absolute block h-px bg-[rgba(244,243,239,0.5)]"
+        style={{
+          left: callout.lineLeft,
+          top: callout.dotTop,
+          width: callout.lineWidth,
+          transform: "translateY(-50%)",
+          transformOrigin: callout.lineOrigin,
+        }}
+      />
+      <div
+        ref={textRef}
+        className="absolute w-[22ch] font-[family-name:var(--font-sans)] text-[18px] leading-[1.4]"
+        style={{
+          left: callout.textLeft,
+          right: callout.textRight,
+          top: callout.textTop,
+          transform: "translateY(-50%)",
+        }}
+      >
+        <p className="font-medium text-[#f4f3ef]">{callout.lines[0]}</p>
+        <p className="font-normal text-[#f4f3ef]/62">{callout.lines[1]}</p>
+      </div>
+    </div>
+  );
+}
+
+function MobileCalloutList({ items }: { items: CalloutDef[] }) {
+  return (
+    <ul className="flex flex-col gap-5 font-[family-name:var(--font-sans)] text-[16px] leading-[1.4]">
+      {items.map((callout) => (
+        <li key={callout.id}>
+          <p className="font-medium text-[#f4f3ef]">{callout.lines[0]}</p>
+          <p className="font-normal text-[#f4f3ef]/62">{callout.lines[1]}</p>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 export function Hardware() {
@@ -94,14 +263,16 @@ export function Hardware() {
   const [sideMobile, setSideMobile] = useState<"front" | "back">("front");
 
   const stepRef = useRef(0);
-  const calloutShownRef = useRef([false, false, false]);
+  const sideDesktopRef = useRef<"front" | "back">("front");
+  const calloutShownRef = useRef<boolean[]>(
+    Array.from({ length: CALLOUT_COUNT }, () => false),
+  );
   const flipTlDesktopRef = useRef<gsap.core.Timeline | null>(null);
   const flipTlMobileRef = useRef<gsap.core.Timeline | null>(null);
-  const calloutTlRefs = useRef<(gsap.core.Timeline | null)[]>([
-    null,
-    null,
-    null,
-  ]);
+  const hideFrontTlRef = useRef<gsap.core.Timeline | null>(null);
+  const calloutTlRefs = useRef<(gsap.core.Timeline | null)[]>(
+    Array.from({ length: CALLOUT_COUNT }, () => null),
+  );
 
   useGSAP(
     () => {
@@ -115,6 +286,11 @@ export function Hardware() {
       const dots = calloutDotRefs.current;
       const lines = calloutLineRefs.current;
       const texts = calloutTextRefs.current;
+
+      const setDesktopSide = (side: "front" | "back") => {
+        sideDesktopRef.current = side;
+        setSideDesktop(side);
+      };
 
       const resetCalloutLayers = (index: number) => {
         const dot = dots[index];
@@ -191,12 +367,23 @@ export function Hardware() {
       };
 
       const syncCallouts = (step: number, instant: boolean) => {
-        for (let i = 0; i < 3; i += 1) {
-          const shouldShow = calloutVisibleAtStep(i, step);
+        for (let i = 0; i < CALLOUT_COUNT; i += 1) {
+          const shouldShow = calloutShouldShow(i, step);
           if (shouldShow === calloutShownRef.current[i]) continue;
           calloutShownRef.current[i] = shouldShow;
           if (shouldShow) showCallout(i, instant);
           else hideCallout(i, instant);
+        }
+      };
+
+      const killDesktopMotion = () => {
+        hideFrontTlRef.current?.kill();
+        hideFrontTlRef.current = null;
+        flipTlDesktopRef.current?.kill();
+        flipTlDesktopRef.current = null;
+        for (let i = 0; i < CALLOUT_COUNT; i += 1) {
+          calloutTlRefs.current[i]?.kill();
+          calloutTlRefs.current[i] = null;
         }
       };
 
@@ -206,24 +393,28 @@ export function Hardware() {
         onSide: (side: "front" | "back") => void,
         tlRef: MutableRefObject<gsap.core.Timeline | null>,
         instant: boolean,
+        onComplete?: () => void,
       ) => {
         tlRef.current?.kill();
         tlRef.current = null;
 
         if (!flipEl) {
           onSide(toBack ? "back" : "front");
+          onComplete?.();
           return;
         }
 
         if (instant) {
           gsap.set(flipEl, { scaleX: 1 });
           onSide(toBack ? "back" : "front");
+          onComplete?.();
           return;
         }
 
         const tl = gsap.timeline({
           onComplete: () => {
             tlRef.current = null;
+            onComplete?.();
           },
         });
         tlRef.current = tl;
@@ -232,37 +423,139 @@ export function Hardware() {
           scaleX: 0,
           duration: 0.18,
           ease: "power2.in",
-        }).add(() => {
-          onSide(toBack ? "back" : "front");
-        }).to(flipEl, {
-          scaleX: 1,
-          duration: 0.22,
-          ease: "power2.out",
+        })
+          .add(() => {
+            onSide(toBack ? "back" : "front");
+          })
+          .to(flipEl, {
+            scaleX: 1,
+            duration: 0.22,
+            ease: "power2.out",
+          });
+      };
+
+      const hideFrontCalloutsThen = (
+        instant: boolean,
+        onDone: () => void,
+      ) => {
+        hideFrontTlRef.current?.kill();
+        hideFrontTlRef.current = null;
+
+        const frontEls: (HTMLElement | null)[] = [];
+        for (let i = 0; i < 2; i += 1) {
+          calloutTlRefs.current[i]?.kill();
+          calloutTlRefs.current[i] = null;
+          if (calloutShownRef.current[i]) {
+            frontEls.push(dots[i], lines[i], texts[i]);
+          }
+          calloutShownRef.current[i] = false;
+        }
+
+        if (instant || frontEls.length === 0) {
+          for (let i = 0; i < 2; i += 1) resetCalloutLayers(i);
+          onDone();
+          return;
+        }
+
+        hideFrontTlRef.current = gsap.timeline({
+          onComplete: () => {
+            hideFrontTlRef.current = null;
+            for (let i = 0; i < 2; i += 1) resetCalloutLayers(i);
+            onDone();
+          },
+        });
+        hideFrontTlRef.current.to(frontEls.filter(Boolean), {
+          opacity: 0,
+          duration: 0.15,
+          ease: "power1.out",
         });
       };
 
-      const applyStep = (
-        step: number,
-        flipEl: HTMLDivElement | null,
-        setSide: (side: "front" | "back") => void,
-        flipTlRef: MutableRefObject<gsap.core.Timeline | null>,
-        instantFlip: boolean,
-        instantCallouts: boolean,
-      ) => {
+      const applyDesktopStep = (step: number, instant: boolean) => {
         const prev = stepRef.current;
         if (step === prev) return;
 
-        const wasBack = prev >= 1;
-        const isBack = step >= 1;
-        if (wasBack !== isBack) {
-          playFlip(flipEl, isBack, setSide, flipTlRef, instantFlip);
+        killDesktopMotion();
+
+        const enteringBackZone = prev < 3 && step >= 3;
+        const leavingBackZone = prev >= 3 && step < 3;
+        const targetBack = stepIsBack(step);
+
+        if (
+          targetBack &&
+          sideDesktopRef.current === "front" &&
+          !enteringBackZone
+        ) {
+          gsap.set(deviceFlipDesktop, { scaleX: 1 });
+          setDesktopSide("back");
+        }
+
+        if (instant) {
+          stepRef.current = step;
+          for (let i = 0; i < CALLOUT_COUNT; i += 1) {
+            const shouldShow = calloutShouldShow(i, step);
+            calloutShownRef.current[i] = shouldShow;
+            if (shouldShow) showCallout(i, true);
+            else resetCalloutLayers(i);
+          }
+          gsap.set(deviceFlipDesktop, { scaleX: 1 });
+          setDesktopSide(targetBack ? "back" : "front");
+          return;
+        }
+
+        if (enteringBackZone) {
+          stepRef.current = step;
+          hideFrontCalloutsThen(false, () => {
+            if (stepRef.current < 3) return;
+            playFlip(
+              deviceFlipDesktop,
+              true,
+              setDesktopSide,
+              flipTlDesktopRef,
+              false,
+              () => syncCallouts(stepRef.current, false),
+            );
+          });
+          return;
+        }
+
+        if (leavingBackZone) {
+          stepRef.current = step;
+          for (let i = 2; i < CALLOUT_COUNT; i += 1) {
+            if (calloutShownRef.current[i]) {
+              calloutShownRef.current[i] = false;
+              hideCallout(i, false);
+            }
+          }
+          playFlip(
+            deviceFlipDesktop,
+            false,
+            setDesktopSide,
+            flipTlDesktopRef,
+            false,
+            () => syncCallouts(stepRef.current, false),
+          );
+          return;
         }
 
         stepRef.current = step;
-        syncCallouts(step, instantCallouts);
+
+        const wasBack = stepIsBack(prev);
+        if (wasBack !== targetBack) {
+          playFlip(
+            deviceFlipDesktop,
+            targetBack,
+            setDesktopSide,
+            flipTlDesktopRef,
+            false,
+            () => syncCallouts(step, false),
+          );
+        } else {
+          syncCallouts(step, false);
+        }
       };
 
-      for (let i = 0; i < 3; i += 1) {
+      for (let i = 0; i < CALLOUT_COUNT; i += 1) {
         resetCalloutLayers(i);
       }
 
@@ -272,32 +565,23 @@ export function Hardware() {
         "(min-width: 1024px) and (prefers-reduced-motion: reduce)",
         () => {
           stepRef.current = 0;
-          calloutShownRef.current = [false, false, false];
+          calloutShownRef.current = Array.from(
+            { length: CALLOUT_COUNT },
+            () => false,
+          );
           gsap.set(deviceFlipDesktop, { scaleX: 1 });
-          setSideDesktop("front");
+          setDesktopSide("front");
 
           const trigger = ScrollTrigger.create({
             trigger: scrollWrap,
             start: "top top",
             end: "bottom bottom",
             onUpdate: (self) => {
-              const step = progressToStep(self.progress);
-              const prev = stepRef.current;
-              if (step === prev) return;
-
-              const isBack = step >= 1;
-              if ((prev >= 1) !== isBack) {
-                setSideDesktop(isBack ? "back" : "front");
-              }
-
-              stepRef.current = step;
-              syncCallouts(step, true);
+              applyDesktopStep(progressToStep(self.progress), true);
             },
           });
 
-          return () => {
-            trigger.kill();
-          };
+          return () => trigger.kill();
         },
       );
 
@@ -305,31 +589,25 @@ export function Hardware() {
         "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
         () => {
           stepRef.current = 0;
-          calloutShownRef.current = [false, false, false];
+          calloutShownRef.current = Array.from(
+            { length: CALLOUT_COUNT },
+            () => false,
+          );
           gsap.set(deviceFlipDesktop, { scaleX: 1 });
-          setSideDesktop("front");
+          setDesktopSide("front");
 
           const trigger = ScrollTrigger.create({
             trigger: scrollWrap,
             start: "top top",
             end: "bottom bottom",
             onUpdate: (self) => {
-              const step = progressToStep(self.progress);
-              applyStep(
-                step,
-                deviceFlipDesktop,
-                setSideDesktop,
-                flipTlDesktopRef,
-                false,
-                false,
-              );
+              applyDesktopStep(progressToStep(self.progress), false);
             },
           });
 
           return () => {
             trigger.kill();
-            flipTlDesktopRef.current?.kill();
-            flipTlDesktopRef.current = null;
+            killDesktopMotion();
           };
         },
       );
@@ -350,7 +628,7 @@ export function Hardware() {
 
           const trigger = ScrollTrigger.create({
             trigger: mobileDeviceWrap,
-            start: "top 70%",
+            start: "top 40%",
             once: true,
             onEnter: () => {
               playFlip(
@@ -397,12 +675,8 @@ export function Hardware() {
       });
 
       return () => {
-        flipTlDesktopRef.current?.kill();
+        killDesktopMotion();
         flipTlMobileRef.current?.kill();
-        for (let i = 0; i < 3; i += 1) {
-          calloutTlRefs.current[i]?.kill();
-          calloutTlRefs.current[i] = null;
-        }
         mm.revert();
         ScrollTrigger.getAll().forEach((st) => {
           if (st.trigger && section?.contains(st.trigger as Node)) {
@@ -432,7 +706,7 @@ export function Hardware() {
       <div
         ref={scrollWrapRef}
         className="relative hidden lg:block"
-        style={{ height: "260vh" }}
+        style={{ height: "360vh" }}
       >
         <div className="sticky top-0 h-svh w-full">
           <h2
@@ -455,59 +729,25 @@ export function Hardware() {
                   finish="white"
                   side={sideDesktop}
                   sizes="(max-width: 1024px) 80vw, 900px"
-                />
+                >
+                  <HardwareLockScreen />
+                </MarginDevice>
               </div>
 
-              {CALLOUTS.map((callout, index) => (
-                <div
+              {DESKTOP_CALLOUTS.map((callout, index) => (
+                <CalloutMark
                   key={callout.id}
-                  className="pointer-events-none absolute inset-0 overflow-visible"
-                  aria-hidden
-                >
-                  <span
-                    ref={(el) => {
-                      calloutDotRefs.current[index] = el;
-                    }}
-                    className="absolute z-10 block size-1 rounded-full bg-[#f4f3ef]"
-                    style={{
-                      left: callout.dotLeft,
-                      top: callout.dotTop,
-                      transform: "translate(-50%, -50%)",
-                    }}
-                  />
-                  <span
-                    ref={(el) => {
-                      calloutLineRefs.current[index] = el;
-                    }}
-                    className="absolute block h-px bg-[rgba(244,243,239,0.5)]"
-                    style={{
-                      left: callout.lineLeft,
-                      top: callout.dotTop,
-                      width: callout.lineWidth,
-                      transform: "translateY(-50%)",
-                      transformOrigin: callout.lineOrigin,
-                    }}
-                  />
-                  <div
-                    ref={(el) => {
-                      calloutTextRefs.current[index] = el;
-                    }}
-                    className="absolute w-[22ch] font-[family-name:var(--font-sans)] text-[18px] leading-[1.4]"
-                    style={{
-                      left: callout.textLeft,
-                      right: callout.textRight,
-                      top: callout.textTop,
-                      transform: "translateY(-50%)",
-                    }}
-                  >
-                    <p className="font-medium text-[#f4f3ef]">
-                      {callout.lines[0]}
-                    </p>
-                    <p className="font-normal text-[#f4f3ef]/62">
-                      {callout.lines[1]}
-                    </p>
-                  </div>
-                </div>
+                  callout={callout}
+                  dotRef={(el) => {
+                    calloutDotRefs.current[index] = el;
+                  }}
+                  lineRef={(el) => {
+                    calloutLineRefs.current[index] = el;
+                  }}
+                  textRef={(el) => {
+                    calloutTextRefs.current[index] = el;
+                  }}
+                />
               ))}
             </div>
           </div>
@@ -515,7 +755,7 @@ export function Hardware() {
       </div>
 
       <ul className="sr-only">
-        {CALLOUTS.map((callout) => (
+        {MOBILE_CALLOUTS.map((callout) => (
           <li key={callout.id}>
             {callout.lines[0]} {callout.lines[1]}
           </li>
@@ -537,25 +777,17 @@ export function Hardware() {
               ref={deviceFlipMobileRef}
               className="h-full w-full will-change-transform"
             >
-              <MarginDevice
-                finish="white"
-                side={sideMobile}
-                sizes="80vw"
-              />
+              <MarginDevice finish="white" side={sideMobile} sizes="80vw">
+                <HardwareLockScreen />
+              </MarginDevice>
             </div>
           </div>
         </div>
 
-        <ul className="mt-10 flex flex-col gap-5 px-[5vw] font-[family-name:var(--font-sans)] text-[16px] leading-[1.4]">
-          {CALLOUTS.map((callout) => (
-            <li key={callout.id}>
-              <p className="font-medium text-[#f4f3ef]">{callout.lines[0]}</p>
-              <p className="font-normal text-[#f4f3ef]/62">
-                {callout.lines[1]}
-              </p>
-            </li>
-          ))}
-        </ul>
+        <div className="mt-10 flex flex-col gap-10 px-[5vw]">
+          <MobileCalloutList items={FRONT_CALLOUTS} />
+          <MobileCalloutList items={BACK_CALLOUTS} />
+        </div>
       </div>
 
       {/* Part B — spec sheet */}
@@ -578,7 +810,7 @@ export function Hardware() {
                     : ""
                 }`}
               >
-                <dt className="font-[family-name:var(--font-sans)] text-[15px] font-normal text-[#f4f3ef]/50">
+                <dt className="font-[family-name:var(--font-sans)] text-[16px] font-normal text-[#f4f3ef]/55">
                   {row.term}
                 </dt>
                 <dd className="font-[family-name:var(--font-sans)] text-[18px] font-normal text-[#f4f3ef] lg:text-[20px]">
