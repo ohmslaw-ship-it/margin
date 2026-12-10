@@ -1,6 +1,7 @@
 import { Hero } from "@/components/hero/Hero";
 import { Lifestyle } from "@/components/lifestyle/Lifestyle";
 import { OsDemo } from "@/components/os/OsDemo";
+import { ScreenTime } from "@/components/screentime/ScreenTime";
 import { WhatItDoesntDo } from "@/components/without/WhatItDoesntDo";
 
 export default function Home() {
@@ -10,6 +11,7 @@ export default function Home() {
       <Lifestyle />
       <OsDemo />
       <WhatItDoesntDo />
+      <ScreenTime />
     </main>
   );
 }
