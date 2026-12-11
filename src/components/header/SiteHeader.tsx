@@ -60,18 +60,20 @@ export function SiteHeader() {
       mm.add("(max-width: 1023px)", () => {
         let scrollHidden = false;
 
+        const hiddenY = () => -(header.offsetTop + header.offsetHeight + 16);
+
         const applyScrollHidden = (hidden: boolean) => {
           if (hidden === scrollHidden) return;
           scrollHidden = hidden;
-          const yPercent = hidden ? -160 : 0;
+          const y = hidden ? hiddenY() : 0;
           const reduced = window.matchMedia(
             "(prefers-reduced-motion: reduce)",
           ).matches;
           if (reduced) {
-            gsap.set(header, { yPercent });
+            gsap.set(header, { y });
           } else {
             gsap.to(header, {
-              yPercent,
+              y,
               duration: 0.35,
               ease: "power2.out",
               overwrite: "auto",
@@ -95,7 +97,7 @@ export function SiteHeader() {
 
         return () => {
           scrollSt.kill();
-          gsap.set(header, { yPercent: 0 });
+          gsap.set(header, { y: 0 });
         };
       });
 
