@@ -183,17 +183,17 @@ export function Hero() {
     <section
       id="top"
       ref={sectionRef}
-      className="hero-intro relative min-h-svh overflow-hidden pb-14"
+      className="hero-bg hero-intro relative min-h-svh overflow-hidden pb-14"
       style={{ background: "var(--hero-section-bg)" }}
     >
       <style>{`
-        .hero-intro {
+        .hero-bg {
           --hero-section-bg:
             radial-gradient(ellipse 75% 65% at 30% 0%, rgba(255, 250, 240, 0.7) 0%, rgba(255, 250, 240, 0) 70%),
             #f4f3ef;
         }
         @media (min-width: 1024px) {
-          .hero-intro {
+          .hero-bg {
             --hero-section-bg:
               radial-gradient(ellipse 75% 65% at 16% 6%, rgba(255, 250, 240, 0.95) 0%, rgba(255, 250, 240, 0) 70%),
               radial-gradient(ellipse 60% 55% at 100% 100%, rgba(17, 17, 17, 0.04) 0%, rgba(17, 17, 17, 0) 70%),
