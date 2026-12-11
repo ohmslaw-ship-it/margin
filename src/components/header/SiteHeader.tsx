@@ -14,47 +14,47 @@ export function SiteHeader() {
   useGSAP(
     () => {
       const header = headerRef.current;
-      if (!header) return;
+      const preorder = document.getElementById("preorder");
+      if (!header || !preorder) return;
 
       const mm = gsap.matchMedia();
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const trigger = ScrollTrigger.create({
-          trigger: "#preorder",
+        ScrollTrigger.create({
+          trigger: preorder,
           start: "top 60%",
-          end: "max",
           refreshPriority: -1,
-          onToggle: (self) => {
+          onEnter: () => {
             gsap.to(header, {
-              autoAlpha: self.isActive ? 0 : 1,
+              autoAlpha: 0,
+              duration: 0.3,
+              ease: "power2.out",
+              overwrite: true,
+            });
+          },
+          onLeaveBack: () => {
+            gsap.to(header, {
+              autoAlpha: 1,
               duration: 0.3,
               ease: "power2.out",
               overwrite: true,
             });
           },
         });
-
-        return () => {
-          trigger.kill();
-        };
       });
 
       mm.add("(prefers-reduced-motion: reduce)", () => {
-        const trigger = ScrollTrigger.create({
-          trigger: "#preorder",
+        ScrollTrigger.create({
+          trigger: preorder,
           start: "top 60%",
-          end: "max",
           refreshPriority: -1,
-          onToggle: (self) => {
-            gsap.set(header, {
-              autoAlpha: self.isActive ? 0 : 1,
-            });
+          onEnter: () => {
+            gsap.set(header, { autoAlpha: 0 });
+          },
+          onLeaveBack: () => {
+            gsap.set(header, { autoAlpha: 1 });
           },
         });
-
-        return () => {
-          trigger.kill();
-        };
       });
 
       return () => mm.revert();
