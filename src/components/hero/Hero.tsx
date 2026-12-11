@@ -181,6 +181,7 @@ export function Hero() {
 
   return (
     <section
+      id="top"
       ref={sectionRef}
       className="hero-intro relative min-h-svh overflow-hidden pb-14"
       style={{ background: "var(--hero-section-bg)" }}
@@ -210,25 +211,6 @@ export function Hero() {
           .hero-screen-state--b { clip-path: inset(0 0 100% 0) !important; }
         `}</style>
       </noscript>
-
-      <header
-        className="absolute top-7 z-20 flex w-full items-center justify-between"
-        style={{ paddingInline: "clamp(20px, 5vw, 80px)" }}
-      >
-        <span
-          aria-label="Margin"
-          className="font-[family-name:var(--font-display)] text-[#111]"
-          style={{ fontSize: "34px", letterSpacing: "-0.02em" }}
-        >
-          m.
-        </span>
-        <Link
-          href="#preorder"
-          className="font-[family-name:var(--font-sans)] text-sm text-[#111] underline underline-offset-4"
-        >
-          Pre-order
-        </Link>
-      </header>
 
       <div
         className="relative z-10 mx-auto text-center pt-[100px] lg:pt-[108px]"
