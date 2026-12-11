@@ -90,9 +90,9 @@ export function Lifestyle() {
         ref={headingRef}
         className="absolute top-[9svh] left-0 right-0 text-center font-[family-name:var(--font-display-bold)] text-[clamp(2.25rem,9vw,3rem)] font-normal leading-none tracking-[-0.01em] text-[#111] md:bottom-[10svh] md:right-[6vw] md:left-auto md:top-auto md:text-right md:text-[clamp(2.75rem,5.2vw,6rem)] md:leading-[1.02] md:tracking-[-0.015em] md:text-[#f4f3ef]"
       >
-        Your life,
+        A quick look.
         <br />
-        in the margins.
+        {"That\u2019s all it asks."}
       </h2>
     </section>
   );
