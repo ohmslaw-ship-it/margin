@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type MutableRefObject } from "react";
+import { useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -214,8 +214,6 @@ export function Hardware() {
   const sectionRef = useRef<HTMLElement>(null);
   const scrollWrapRef = useRef<HTMLDivElement>(null);
   const deviceFlipDesktopRef = useRef<HTMLDivElement>(null);
-  const deviceFlipMobileRef = useRef<HTMLDivElement>(null);
-  const mobileDeviceWrapRef = useRef<HTMLDivElement>(null);
   const specInnerRef = useRef<HTMLDivElement>(null);
 
   const calloutDotRefs = useRef<(HTMLSpanElement | null)[]>([]);
@@ -223,7 +221,6 @@ export function Hardware() {
   const calloutTextRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const [sideDesktop, setSideDesktop] = useState<"front" | "back">("front");
-  const [sideMobile, setSideMobile] = useState<"front" | "back">("front");
 
   const stepRef = useRef(-1);
   const sideRef = useRef<"front" | "back">("front");
@@ -232,7 +229,6 @@ export function Hardware() {
     Array.from({ length: CALLOUT_COUNT }, () => false),
   );
   const flipTlRef = useRef<gsap.core.Timeline | null>(null);
-  const flipTlMobileRef = useRef<gsap.core.Timeline | null>(null);
   const calloutTlRefs = useRef<(gsap.core.Timeline | null)[]>(
     Array.from({ length: CALLOUT_COUNT }, () => null),
   );
@@ -242,8 +238,6 @@ export function Hardware() {
       const section = sectionRef.current;
       const scrollWrap = scrollWrapRef.current;
       const deviceFlipDesktop = deviceFlipDesktopRef.current;
-      const deviceFlipMobile = deviceFlipMobileRef.current;
-      const mobileDeviceWrap = mobileDeviceWrapRef.current;
       const specInner = specInnerRef.current;
 
       const dots = calloutDotRefs.current;
@@ -427,53 +421,6 @@ export function Hardware() {
         }
       };
 
-      const playFlip = (
-        flipEl: HTMLDivElement | null,
-        toBack: boolean,
-        onSide: (side: "front" | "back") => void,
-        tlRef: MutableRefObject<gsap.core.Timeline | null>,
-        instant: boolean,
-        onComplete?: () => void,
-      ) => {
-        tlRef.current?.kill();
-        tlRef.current = null;
-
-        if (!flipEl) {
-          onSide(toBack ? "back" : "front");
-          onComplete?.();
-          return;
-        }
-
-        if (instant) {
-          gsap.set(flipEl, { scaleX: 1 });
-          onSide(toBack ? "back" : "front");
-          onComplete?.();
-          return;
-        }
-
-        const tl = gsap.timeline({
-          onComplete: () => {
-            tlRef.current = null;
-            onComplete?.();
-          },
-        });
-        tlRef.current = tl;
-
-        tl.to(flipEl, {
-          scaleX: 0,
-          duration: 0.18,
-          ease: "power2.in",
-        })
-          .add(() => {
-            onSide(toBack ? "back" : "front");
-          })
-          .to(flipEl, {
-            scaleX: 1,
-            duration: 0.22,
-            ease: "power2.out",
-          });
-      };
-
       const mm = gsap.matchMedia();
 
       const setupDesktopScroll = (reduced: boolean) => {
@@ -510,38 +457,31 @@ export function Hardware() {
       );
 
       mm.add(
-        "(max-width: 1023px) and (prefers-reduced-motion: reduce)",
-        () => {
-          gsap.set(deviceFlipMobile, { scaleX: 1 });
-          setSideMobile("back");
-        },
-      );
-
-      mm.add(
         "(max-width: 1023px) and (prefers-reduced-motion: no-preference)",
         () => {
-          gsap.set(deviceFlipMobile, { scaleX: 1 });
-          setSideMobile("front");
-
-          const trigger = ScrollTrigger.create({
-            trigger: mobileDeviceWrap,
-            start: "top 40%",
-            once: true,
-            onEnter: () => {
-              playFlip(
-                deviceFlipMobile,
-                true,
-                setSideMobile,
-                flipTlMobileRef,
-                false,
-              );
-            },
-          });
+          const phones = gsap.utils.toArray<HTMLElement>(
+            ".hw-m-phone",
+            section,
+          );
+          const tweens = phones.map((el) =>
+            gsap.from(el, {
+              opacity: 0,
+              y: 32,
+              duration: 0.9,
+              ease: "power2.out",
+              scrollTrigger: {
+                trigger: el,
+                start: "top 80%",
+                once: true,
+              },
+            }),
+          );
 
           return () => {
-            trigger.kill();
-            flipTlMobileRef.current?.kill();
-            flipTlMobileRef.current = null;
+            tweens.forEach((tween) => {
+              tween.scrollTrigger?.kill();
+              tween.kill();
+            });
           };
         },
       );
@@ -573,7 +513,6 @@ export function Hardware() {
 
       return () => {
         cleanupDesktopScroll();
-        flipTlMobileRef.current?.kill();
         mm.revert();
         ScrollTrigger.getAll().forEach((st) => {
           if (st.trigger && section?.contains(st.trigger as Node)) {
@@ -582,7 +521,6 @@ export function Hardware() {
         });
         gsap.killTweensOf([
           deviceFlipDesktop,
-          deviceFlipMobile,
           specInner,
           ...dots,
           ...lines,
@@ -665,25 +603,30 @@ export function Hardware() {
           Made to be kept.
         </h2>
 
-        <div
-          ref={mobileDeviceWrapRef}
-          className="mx-auto mt-10 flex h-[64svh] w-full justify-center px-[5vw]"
-        >
-          <div className="h-full w-auto" style={{ aspectRatio: "864 / 1152" }}>
-            <div
-              ref={deviceFlipMobileRef}
-              className="h-full w-full will-change-transform"
-            >
-              <MarginDevice finish="white" side={sideMobile} sizes="80vw">
-                <LockScreen />
-              </MarginDevice>
-            </div>
+        <div className="mt-12">
+          <div
+            className="hw-m-phone mx-auto h-[58svh] w-auto"
+            style={{ aspectRatio: "864 / 1152" }}
+          >
+            <MarginDevice finish="white" side="front" sizes="80vw">
+              <LockScreen />
+            </MarginDevice>
+          </div>
+          <div className="mt-8 px-[5vw]">
+            <MobileCalloutList items={FRONT_CALLOUTS} />
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-10 px-[5vw]">
-          <MobileCalloutList items={FRONT_CALLOUTS} />
-          <MobileCalloutList items={BACK_CALLOUTS} />
+        <div className="mt-20">
+          <div
+            className="hw-m-phone mx-auto h-[58svh] w-auto"
+            style={{ aspectRatio: "864 / 1152" }}
+          >
+            <MarginDevice finish="white" side="back" sizes="80vw" />
+          </div>
+          <div className="mt-8 px-[5vw]">
+            <MobileCalloutList items={BACK_CALLOUTS} />
+          </div>
         </div>
       </div>
 

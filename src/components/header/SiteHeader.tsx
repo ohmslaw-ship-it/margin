@@ -57,6 +57,48 @@ export function SiteHeader() {
         });
       });
 
+      mm.add("(max-width: 1023px)", () => {
+        let scrollHidden = false;
+
+        const applyScrollHidden = (hidden: boolean) => {
+          if (hidden === scrollHidden) return;
+          scrollHidden = hidden;
+          const yPercent = hidden ? -160 : 0;
+          const reduced = window.matchMedia(
+            "(prefers-reduced-motion: reduce)",
+          ).matches;
+          if (reduced) {
+            gsap.set(header, { yPercent });
+          } else {
+            gsap.to(header, {
+              yPercent,
+              duration: 0.35,
+              ease: "power2.out",
+              overwrite: "auto",
+            });
+          }
+        };
+
+        const scrollSt = ScrollTrigger.create({
+          start: 0,
+          end: "max",
+          onUpdate: (self) => {
+            if (window.scrollY < 80) {
+              applyScrollHidden(false);
+            } else if (self.direction === 1) {
+              applyScrollHidden(true);
+            } else if (self.direction === -1) {
+              applyScrollHidden(false);
+            }
+          },
+        });
+
+        return () => {
+          scrollSt.kill();
+          gsap.set(header, { yPercent: 0 });
+        };
+      });
+
       return () => mm.revert();
     },
     { scope: headerRef },
